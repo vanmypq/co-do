@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Cờ đỏ trực ban – Thi đua nề nếp</title>
+<meta name="claude:search" content="Ứng dụng sổ trực ban cho cờ đỏ trường THCS: nhập lỗi nề nếp và học tập của từng lớp sau 15 phút đầu giờ, lớp và cờ đỏ cùng xác nhận, tự trừ điểm, xếp hạng lớp theo tuần, tháng, học kỳ, năm học và tải Excel minh chứng. Giao diện xanh đỏ gọn cho điện thoại.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8202f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cờ đỏ"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#6b7385;--bd:#dde1e8;--pri:#c8202f;--pri2:#fff;--ok:#157f3b;--ac:#eef2fb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14171d;--card:#1e222b;--tx:#e8ebf1;--mut:#99a1b3;--bd:#323846;--pri:#ec4a58;--pri2:#fff;--ok:#4fcf82;--ac:#262c3a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#14171d;--card:#1e222b;--tx:#e8ebf1;--mut:#99a1b3;--bd:#323846;--pri:#ec4a58;--pri2:#fff;--ok:#4fcf82;--ac:#262c3a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,"Segoe UI",Roboto,sans-serif}
+header{background:var(--pri);color:#fff;padding:10px 14px}header b{font-size:17px}header small{display:block;opacity:.9}
+nav{display:flex;position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--bd);z-index:5}
+nav button{flex:1;padding:11px 2px;border:0;background:none;color:var(--mut);font-weight:600;font-size:14px;border-bottom:3px solid transparent}
+nav button.on{color:var(--pri);border-color:var(--pri)}
+main{max-width:860px;margin:0 auto;padding:10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:10px}
+h3{margin:0 0 8px;font-size:15px}label{display:block;font-size:12px;color:var(--mut);margin:6px 0 2px}
+input,select,textarea{width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+button.b{padding:10px 14px;border:0;border-radius:8px;background:var(--pri);color:var(--pri2);font-weight:700;font-size:15px}
+button.b.s{background:var(--ac);color:var(--tx);border:1px solid var(--bd)}button:disabled{opacity:.4}
+.row{display:flex;gap:6px;align-items:center;border-top:1px solid var(--bd);padding:6px 0;font-size:13px}
+.row .t{flex:1}.row input{width:62px;padding:6px}.big{font-size:22px;font-weight:800;color:var(--pri)}
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--tx);margin:8px 0}.ck input{width:20px;height:20px;margin-top:2px}
+.msg{padding:8px;border-radius:8px;margin-top:8px;background:var(--ac);font-size:14px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid var(--bd);padding:5px 6px;text-align:center}th{background:var(--ac)}td.l{text-align:left}
+.low{color:var(--pri);font-weight:700}.mut{color:var(--mut);font-size:12px}
+</style></head><body>
+<header><b>🚩 Sổ trực ban điện tử – Cờ đỏ</b><small>Liên đội THCS Phú Quý · Năm học 2026–2027</small><small id="mode"></small></header>
+<nav id="nav"><button data-t="in" class="on">Nhập sổ</button><button data-t="log">Nhật ký</button><button data-t="rk">Xếp hạng</button><button data-t="cf">Cài đặt</button></nav>
+<main>
+<section id="in">
+<div class="card"><h3>Thông tin buổi trực</h3>
+<div class="g2"><div><label>Ngày</label><input type="date" id="fd"></div><div><label>Ca</label><select id="fca"><option>Sáng</option><option>Chiều</option></select></div></div>
+<div class="g2"><div><label>Lớp</label><select id="fcl"></select></div><div><label id="wl">Tuần</label><input id="fw" disabled></div></div>
+<label>Cờ đỏ trực ban (họ tên)</label><input id="ffl" placeholder="Họ tên cờ đỏ"><label>Lớp của cờ đỏ (phải khác lớp được chấm)</label><select id="ffc"></select>
+<label>Đại diện lớp xác nhận (lớp trưởng/lớp phó)</label><input id="fmo" placeholder="Họ tên đại diện lớp"></div>
+<div class="card"><h3>Học tập (số tiết trong buổi/ngày)</h3>
+<div class="g5"><div><label>Tốt +10</label><input type="number" min="0" id="ht0" value="0"></div><div><label>Khá −10</label><input type="number" min="0" id="ht1" value="0"></div><div><label>Đạt −30</label><input type="number" min="0" id="ht2" value="0"></div><div><label>Yếu −50</label><input type="number" min="0" id="ht3" value="0"></div><div><label>Không ký</label><input type="number" min="0" id="ht4" value="0"></div></div>
+<div class="mut" id="htr"></div></div>
+<div class="card"><h3>Lỗi nề nếp</h3>
+<div style="display:flex;gap:6px"><select id="vsel"></select><button class="b s" id="vadd" style="white-space:nowrap">+ Thêm</button></div>
+<div id="vl"></div><label>Ghi chú (tên HS vi phạm, chi tiết…)</label><textarea id="fnote" rows="2"></textarea></div>
+<div class="card"><h3>Kết quả tạm tính</h3>
+<div class="g2"><div>Điểm trừ nề nếp:<div class="big" id="sd">0</div></div><div>Điểm nề nếp: <div class="big" id="sn">–</div></div></div>
+<div class="g2"><div>Điểm học tập: <div class="big" id="sh">–</div></div><div>TBQ buổi: <div class="big" id="st">–</div></div></div></div>
+<div class="card"><h3>Xác nhận hai bên – mỗi bên một PIN riêng</h3>
+<div class="mut">Cờ đỏ chốt danh sách lỗi → đưa máy cho đại diện lớp xem → lớp nhập PIN của lớp. Sửa bất kỳ nội dung nào sau khi xác nhận sẽ hủy cả hai xác nhận. Lần đầu dùng: nhập PIN (4–8 số) hai lần để tạo.</div>
+<div class="card" style="margin:8px 0"><b>① Cờ đỏ trực ban</b><input type="password" inputmode="numeric" maxlength="8" id="p1" placeholder="PIN của cờ đỏ" autocomplete="off"><button class="b s" id="b1" style="width:100%;margin-top:6px">Cờ đỏ xác nhận</button><div class="mut" id="s1"></div></div>
+<div class="card" style="margin:8px 0"><b>② Đại diện lớp được chấm</b><input type="password" inputmode="numeric" maxlength="8" id="p2" placeholder="PIN của lớp" autocomplete="off"><button class="b s" id="b2" style="width:100%;margin-top:6px">Lớp xác nhận</button><div class="mut" id="s2"></div></div><div id="pmsg"></div>
+<button class="b" id="save" disabled style="width:100%">Lưu & trừ điểm</button><button class="b s" id="cancel" style="width:100%;margin-top:6px;display:none">Hủy sửa</button><div id="msg"></div></div>
+</section>
+<section id="log" hidden><div class="card"><label>PIN quản trị (để xóa bản ghi)</label><input type="password" id="ladm" inputmode="numeric"><div id="lmsg"></div></div><div class="card"><div class="g2"><div><label>Lớp</label><select id="lcl"></select></div><div><label>Tuần (0 = tất cả)</label><input type="number" id="lwk" value="0" min="0"></div></div></div><div id="ll"></div></section>
+<section id="rk" hidden><div class="card"><div class="g2"><div><label>Xếp hạng theo</label><select id="rkind"><option value="w">Tuần</option><option value="m">Tháng</option><option value="s">Học kỳ</option><option value="y">Cả năm học</option></select></div><div><label id="rvl">Tuần</label><span id="rvw"></span></div></div>
+<label>Khối</label><select id="rkh"><option value="">Toàn trường</option><option>6</option><option>7</option><option>8</option><option>9</option></select>
+<button class="b" id="xl" style="width:100%;margin-top:10px">⬇ Tải Excel minh chứng + xếp hạng</button><div id="xmsg"></div></div>
+<div class="card tw" id="rt"></div></section>
+<section id="cf" hidden><div class="card"><h3>Cài đặt</h3>
+<div class="g2"><div><label>Ngày thứ Hai tuần 1</label><input type="date" id="cw1"></div><div><label>Ngày bắt đầu học kỳ 2</label><input type="date" id="cs2"></div></div>
+<div class="g2"><div><label>Điểm nề nếp gốc / tuần</label><input type="number" id="cba"></div><div><label>Chia (đổi về thang 10)</label><input type="number" id="cdi"></div></div>
+<label>Chỉ trừ lỗi tính theo HS khi số HS vi phạm ≥ (0 = luôn trừ)</label><input type="number" id="cmh" min="0">
+<label>Danh sách lớp (cách nhau dấu phẩy)</label><input id="ccl">
+<label>PIN quản trị hiện tại (cần để lưu, khôi phục, đặt lại PIN)</label><input type="password" id="cad" inputmode="numeric"><label>PIN quản trị mới (lần đầu bắt buộc đặt; sau này bỏ trống nếu không đổi)</label><input type="password" id="cnw" inputmode="numeric"><label>Đặt lại PIN khi bị quên</label><select id="rpt"></select><button class="b s" id="rpb" style="width:100%;margin-top:6px">Đặt lại PIN đã chọn</button><button class="b" id="csv" style="width:100%;margin-top:10px">Lưu cài đặt</button><div id="cmsg"></div></div>
+<div class="card"><h3>Sao lưu dữ liệu</h3><div class="g2"><button class="b s" id="bk">Tải bản sao lưu</button><button class="b s" id="rs">Khôi phục từ file</button></div><button class="b s" id="mg" style="width:100%;margin-top:8px">Gộp gói ngoại tuyến vào dữ liệu chung</button><input type="file" id="rf" accept=".json" hidden><div id="bmsg"></div>
+<p class="mut">Chế độ dùng chung: dữ liệu lưu trên máy chủ, mọi máy cùng thấy. Vẫn nên tải Excel và sao lưu mỗi tuần.</p></div></section>
+</main>
+<script src="firebase-config.js"></script>
+<script>
+// Cầu nối Firebase: dựng đối tượng "claude" giống bản trên claude.ai để phần còn lại của app dùng nguyên.
+function mkShim(F,db){const sd=s=>({id:s.id,exists:typeof s.exists==="function"?s.exists():!!s.exists,data:()=>s.data()}),qs=s=>({docs:s.docs.map(sd)});
+return{doc:p=>({set:d=>F.setDoc(F.doc(db,p),d),delete:()=>F.deleteDoc(F.doc(db,p)),onSnapshot:(cb,er)=>F.onSnapshot(F.doc(db,p),s=>cb(sd(s)),er)}),
+collection:c=>({get:async()=>qs(await F.getDocs(F.collection(db,c))),onSnapshot:(cb,er)=>F.onSnapshot(F.collection(db,c),s=>cb(qs(s)),er)})}}
+(function(){const C=window.FIREBASE_CONFIG;if(!C||!C.apiKey)return;let uid=null,p=null;
+async function init(){const B="https://www.gstatic.com/firebasejs/10.14.1/";
+const[A,F,Au]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-firestore.js"),import(B+"firebase-auth.js")]);
+const app=A.initializeApp(C),db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})}),au=Au.getAuth(app);
+try{if(au.authStateReady)await au.authStateReady();if(!au.currentUser)await Au.signInAnonymously(au)}catch(e){}
+uid=au.currentUser&&au.currentUser.uid||null;return mkShim(F,db)}
+window.claude={use:async n=>{if(n==="user")return{id:async()=>uid};if(n!=="db")return null;
+try{return await(p||(p=init().catch(e=>{p=null;throw e})))}catch(e){return new Promise(()=>{})}}};
+})();
+</script>
+<script>
+const V=[["Sĩ số","Vắng học có phép",1,"HS"],["Sĩ số","Vắng học không phép",20,"HS"],["Sĩ số","Đi học trễ, vào lớp trễ",5,"HS"],["Sĩ số","Bỏ tiết",10,"HS"],["Sĩ số","Không điểm danh sĩ số trên bảng",20,"lớp"],["Sĩ số","Điểm danh không chính xác / báo cáo sai (50–100)",50,"lớp"],["Sĩ số","Điểm danh trễ",5,"lớp"],["Sĩ số","Báo cáo chậm hoặc không nghiêm túc",20,"lớp"],
+["Đồng phục","Đồng phục không đúng quy định",50,"HS"],["Đồng phục","Không đeo dây lưng / dây lưng sai màu (đen)",10,"HS"],["Đồng phục","Không đeo khăn quàng, bảng tên, huy hiệu",10,"HS"],["Đồng phục","Không mang giày / giày khác màu (sáng thứ 2, lễ: giày trắng)",10,"HS"],["Đồng phục","Tóc dài, tóc kiểu, nhuộm màu, sơn móng tay, trang điểm",50,"HS"],["Đồng phục","Đeo khăn quàng, bảng tên, huy hiệu trễ",5,"HS"],["Đồng phục","Tháo khăn quàng khi chưa về đến nhà",5,"HS"],["Đồng phục","Áo ngoài quần, xắn ống quần, kiểu cách",20,"HS"],["Đồng phục","Dép lê, giày quai hậu, ra ngoài không mang dép/giày",20,"HS"],["Đồng phục","Áo trong khác màu (nam/nữ)",50,"HS"],["Đồng phục","Xăm mình hoặc sử dụng hình xăm trên cơ thể",50,"HS"],
+["Vệ sinh","Lớp không tham gia lao động theo phân công",100,"lớp"],["Vệ sinh","Giỏ rác không túi đựng / không đổ rác theo quy định",20,"lớp"],["Vệ sinh","Lớp học, hành lang không sạch (trễ 15đ)",30,"lớp"],["Vệ sinh","Ăn quà, xả rác, ăn trong giờ học",20,"HS"],["Vệ sinh","Thiếu khăn lau bảng, thước",10,"món"],["Vệ sinh","Bôi bẩn, giẫm đạp, vẽ bậy lên tường, bàn, ghế, cửa",100,"HS"],["Vệ sinh","Bỏ rác không đúng nơi quy định",30,"lớp"],["Vệ sinh","Gom hoặc để rác trong phòng học",30,"lớp"],["Vệ sinh","Bỏ rác vào hộc bàn",10,"HS"],["Vệ sinh","Ăn kẹo cao su, làm bẩn",30,"HS"],["Vệ sinh","Sắp xếp bàn ghế không ngay ngắn",20,"lớp"],["Vệ sinh","Bẻ cành, phá hoại cây xanh",100,"HS"],
+["Sinh hoạt","Đọc '5 điều Bác Hồ dạy' không nghiêm túc (HS)",10,"HS"],["Sinh hoạt","Đọc '5 điều Bác Hồ dạy' không nghiêm túc (lớp)",50,"lớp"],["Sinh hoạt","Chào cờ, hoạt động không nghiêm túc (lớp)",100,"lớp"],["Sinh hoạt","Chào cờ, hoạt động không nghiêm túc (HS)",10,"HS"],["Sinh hoạt","Không mang ghế vào sau chào cờ (lớp)",100,"lớp"],["Sinh hoạt","Không mang ghế vào (theo ghế)",10,"ghế"],["Sinh hoạt","Không hát / hát Quốc ca, Đội ca không nghiêm túc (lớp)",100,"lớp"],["Sinh hoạt","Không hát / hát không nghiêm túc (HS)",10,"HS"],["Sinh hoạt","Không sinh hoạt 15' đầu giờ / gây ồn (lớp)",30,"lớp"],["Sinh hoạt","Không sinh hoạt 15' đầu giờ / gây ồn (HS)",5,"HS"],["Sinh hoạt","Cờ đỏ kiểm tra không báo cáo kết quả cho BCH",30,"lần"],["Sinh hoạt","Cờ đỏ báo cáo không trung thực",50,"lần"],
+["Nội quy","Đội viên vắng sinh hoạt Đội / không tham gia phong trào",30,"ĐV"],["Nội quy","Đội viên vắng sinh hoạt Chi đội mẫu",50,"ĐV"],["Nội quy","Ngồi/leo trèo lan can, tường, hàng rào",50,"HS"],["Nội quy","Xếp hàng chậm, lộn xộn (chào cờ, các buổi lễ)",50,"lớp"],["Nội quy","Không tham gia tập TD giữa giờ, múa sân trường",10,"HS"],["Nội quy","Chơi (đá bóng, đánh bóng…) không đúng quy định",50,"HS"],["Nội quy","Nói tục, chửi thề",50,"HS"],["Nội quy","Điều khiển xe chạy trong sân trường",50,"HS"],["Nội quy","Để xe không đúng nơi quy định",10,"HS"],["Nội quy","Đi xe không đội mũ bảo hiểm / vi phạm ATGT (≥100)",100,"lần"],["Nội quy","Phá hoại thiết bị điện, lớp học, tài sản (≥200)",200,"lần"],["Nội quy","Gây gổ, đánh nhau (≥200)",200,"lần"],["Nội quy","Dùng điện thoại trong giờ học/hoạt động",100,"HS"]];
+const DEF={w1:"2026-09-07",s2:"2027-01-18",base:250,div:25,minhs:0,cls:"6A1,6A2,6A3,6A4,7A1,7A2,7A3,7A4,8A1,8A2,8A3,9A1,9A2,9A3,9A4",pins:{},fpins:{},adm:""};
+let cfg={...DEF},recs=[],draft=[],editId=null,conf={f:0,c:0,sig:""};
+const $=i=>document.getElementById(i),KEY="cdtb_v1";
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j){cfg={...DEF,...j.cfg};recs=j.recs||[];OB=j.out||[];SYN=!!j.syn}}catch(e){}}
+let DB=null,UID=null,OB=[],SYN=false,LOCALONLY=false,PERM=false,flushing=false,OFFFILE=false,rmode="restore";
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({cfg,recs,out:OB,syn:SYN}))}catch(e){}}
+const CFGK=["w1","s2","base","div","minhs","cls","adm"],pick=()=>Object.fromEntries(CFGK.map(k=>[k,cfg[k]]));
+const T=p=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j({code:"offline"}),8000))]);
+function failMsg(id,e){msg(id,e&&(e.code==="offline"||e.code==="unavailable")?"Đang mất mạng hoặc chưa kết nối – chức năng này cần có mạng.":"Không ghi được lên dữ liệu dùng chung ("+(e&&e.code||"lỗi")+"). Cần đăng nhập claude.ai và được cấp quyền nhập (Contributor).")}
+const need=id=>{if(LOCALONLY)return true;failMsg(id,{code:"offline"});return false};
+async function putRec(r,id){if(!DB){if(need(id)){persist();return true}return false}try{await T(DB.doc("records/"+r.id).set(r));return true}catch(e){failMsg(id,e);return false}}
+async function putCfg(id){if(!DB){if(need(id)){persist();return true}return false}try{await T(DB.doc("meta/cfg").set(pick()));return true}catch(e){failMsg(id,e);return false}}
+async function delPins(v,id){if(!DB){if(need(id)){persist();return true}return false}try{const s=await T(DB.collection("pins").get());for(const d of s.docs){const x=d.data();if(v==="f"?x.kind==="f":(x.kind==="c"&&x.key===v.slice(2)))await T(DB.doc("pins/"+d.id).delete())}return true}catch(e){failMsg(id,e);return false}}
+async function applyOp(o){if(o.t==="rec")await T(DB.doc("records/"+o.r.id).set(o.r));else if(o.t==="del")await T(DB.doc("records/"+o.id).delete());else if(o.t==="pin")await T(DB.doc("pins/"+o.kind+"_"+(await sha(o.key)).slice(0,20)).set({kind:o.kind,key:o.key,h:o.h}))}
+async function flush(){if(!DB||flushing||!OB.length||(typeof navigator!=="undefined"&&navigator.onLine===false))return;flushing=true;PERM=false;try{while(OB.length){try{await applyOp(OB[0])}catch(e){PERM=!!e&&(e.code==="not_granted"||e.code==="revoked");break}OB.shift();persist()}}finally{flushing=false;updMode()}}
+async function enq(o){if(!LOCALONLY)OB.push(o);if(o.t==="rec"){const i=recs.findIndex(x=>x.id===o.r.id);if(i>=0)recs[i]=o.r;else recs.push(o.r)}else if(o.t==="del")recs=recs.filter(x=>x.id!==o.id);persist();updMode();await flush()}
+function mergeRecs(a){OB.forEach(o=>{if(o.t==="rec"){const i=a.findIndex(x=>x.id===o.r.id);if(i>=0)a[i]=o.r;else a.push(o.r)}else if(o.t==="del")a=a.filter(x=>x.id!==o.id)});return a}
+function updMode(){const el=$("mode");if(LOCALONLY){el.textContent=OFFFILE?"📁 Bản ngoại tuyến – dữ liệu lưu trên máy này; có mạng thì tải gói và gộp vào bản dùng chung":"○ Chế độ cục bộ (tài khoản chưa có quyền dùng chung)";return}
+let t=DB?"● Dùng chung":"○ Đang kết nối…";if(typeof navigator!=="undefined"&&navigator.onLine===false)t+=" · 📴 mất mạng";if(OB.length)t+=" · ⏳ "+OB.length+" chờ đồng bộ";if(PERM)t+=" · ⚠ chưa có quyền ghi";el.textContent=t}
+function afterSync(){if(!$("log").hidden)showLog();if(!$("rk").hidden)pickVal()}
+async function startDB(){let d=null;if(typeof claude==="undefined"){LOCALONLY=true;OFFFILE=true;OB=[];updMode();return}try{d=await Promise.race([claude.use("db"),new Promise(r=>setTimeout(()=>r(undefined),12000))])}catch(e){d=null}
+if(d===undefined){updMode();setTimeout(startDB,15000);return}
+if(!d){LOCALONLY=true;OB=[];updMode();return}
+if(DB)return;DB=d;if(!SYN){cfg.adm="";cfg.pins={};cfg.fpins={}}updMode();
+try{const u=await claude.use("user");UID=u&&u.id?await u.id():null}catch(e){}
+DB.collection("records").onSnapshot(s=>{SYN=true;recs=mergeRecs(s.docs.map(x=>x.data()));persist();afterSync()},e=>{$("mode").textContent="⚠ Lỗi đồng bộ: "+(e&&e.code||"")});
+DB.doc("meta/cfg").onSnapshot(s=>{if(s.exists){const o=cfg.cls;cfg={...cfg,...s.data()};persist();if(cfg.cls!==o)fill();afterSync()}},()=>{});
+DB.collection("pins").onSnapshot(s=>{const a={},b={};s.docs.forEach(x=>{const v=x.data();(v.kind==="c"?a:b)[v.key]=v.h});OB.forEach(o=>{if(o.t==="pin")(o.kind==="c"?a:b)[o.key]=o.h});cfg.pins=a;cfg.fpins=b;persist()},()=>{});
+flush()}
+const classes=()=>cfg.cls.split(",").map(s=>s.trim()).filter(Boolean);
+const D=s=>new Date(s+"T00:00:00");
+const wk=s=>Math.floor((D(s)-D(cfg.w1))/604800000)+1;
+const mon=s=>s.slice(0,7);const sem=s=>D(s)<D(cfg.s2)?1:2;
+const f1=x=>x==null?"–":(Math.round(x*100)/100).toString().replace(".",",");
+function dedOf(r){let t=0;(r.vio||[]).forEach(v=>{const c=V[v.k];if(!c)return;if(c[3]==="HS"&&+cfg.minhs>0&&v.q<+cfg.minhs)return;t+=v.q*v.p});return t}
+function htOf(h){const n=h.reduce((a,b)=>a+b,0);return n?(h[0]*10-h[1]*10-h[2]*30-h[3]*50)/n:null}
+function nnOf(d){return Math.max(0,(+cfg.base-d)/+cfg.div)}
+const tbq=(h,n)=>h==null?n:(h+n)/2;
+function xl(x){return x>=9?"Xuất sắc":x>=8?"Giỏi":x>=6.5?"Khá":x>=5?"Đạt":"Chưa đạt"}
+function calc(rs){const by={};rs.forEach(r=>{const w=wk(r.date);((by[r.cls]=by[r.cls]||{})[w]=by[r.cls][w]||{h:[0,0,0,0,0],d:0,n:0}).h=r.ht.map((v,i)=>by[r.cls][w].h[i]+v);const o=by[r.cls][w];o.d+=dedOf(r);o.n++});
+const out={};for(const c in by){let H=[],N=[],T=[],sv=0;for(const w in by[c]){const o=by[c][w],h=htOf(o.h),n=nnOf(o.d);H.push(h);N.push(n);T.push(tbq(h,n))}
+const av=a=>{a=a.filter(x=>x!=null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};out[c]={ht:av(H),nn:av(N),tbq:av(T),wks:T.length}}return out}
+function rank(rs,kh){const o=calc(rs),l=classes().filter(c=>c in o&&(!kh||c[0]===kh)).map(c=>({c,...o[c]})).sort((a,b)=>b.tbq-a.tbq);let p=null,rk=0;l.forEach((x,i)=>{const v=Math.round(x.tbq*100);if(v!==p){rk=i+1;p=v}x.rk=rk});return l}
+const sel=(kind)=>kind;
+function inP(r,kind,val){return kind==="y"?true:kind==="w"?wk(r.date)==val:kind==="m"?mon(r.date)===val:sem(r.date)==val}
+function periods(kind){const s=new Set();recs.forEach(r=>s.add(kind==="w"?wk(r.date):kind==="m"?mon(r.date):kind==="s"?sem(r.date):"y"));return[...s].sort((a,b)=>a>b?1:-1)}
+function msg(id,t){$(id).innerHTML=t?'<div class="msg">'+t+"</div>":""}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+// ---- nhập
+function fill(){const o=classes().map(c=>`<option>${esc(c)}</option>`).join("");$("fcl").innerHTML=o;$("ffc").innerHTML=o;$("rpt").innerHTML=classes().map(c=>`<option value="c:${esc(c)}">PIN lớp ${esc(c)}</option>`).join("")+'<option value="f">Tất cả PIN cờ đỏ</option>';$("lcl").innerHTML="<option value=''>Tất cả</option>"+o;
+$("vsel").innerHTML=V.map((v,i)=>`<option value="${i}">${v[0]} – ${esc(v[1])} (${v[2]}đ/${v[3]})</option>`).join("")}
+function upd(){const d=$("fd").value;$("fw").value=d?("Tuần "+wk(d)):"";const h=[0,1,2,3,4].map(i=>Math.max(0,+$("ht"+i).value||0));
+const dd=dedOf({vio:draft}),n=nnOf(dd),hh=htOf(h);$("sd").textContent=dd;$("sn").textContent=f1(n);$("sh").textContent=f1(hh);$("st").textContent=f1(tbq(hh,n)).replace(/^/,"");
+$("htr").textContent=h.reduce((a,b)=>a+b,0)?"Tổng "+h.reduce((a,b)=>a+b,0)+" tiết":"";
+$("vl").innerHTML=draft.map((v,i)=>{const c=V[v.k];return`<div class="row"><div class="t">${esc(c[1])}<div class="mut">${c[3]==="HS"&&+cfg.minhs>0&&v.q<+cfg.minhs?"chưa đủ "+cfg.minhs+" HS – không trừ":"= "+v.q*v.p+"đ"}</div></div><input type="number" min="1" value="${v.q}" data-i="${i}" data-f="q" title="Số lượng"><input type="number" min="0" value="${v.p}" data-i="${i}" data-f="p" title="Điểm/đơn vị"><button class="b s" data-x="${i}">✕</button></div>`}).join("");
+const s=sig();if(conf.sig!==s){conf.f=conf.c=0;conf.sig=s}
+const T=t=>t?"✔ đã xác nhận lúc "+new Date(t).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}):"Chưa xác nhận";$("s1").textContent=T(conf.f);$("s2").textContent=T(conf.c);
+$("save").disabled=!(conf.f&&conf.c&&basicOK())}
+function reset(){draft=[];editId=null;[0,1,2,3,4].forEach(i=>$("ht"+i).value=0);$("fnote").value="";conf={f:0,c:0,sig:""};pend=null;$("p1").value=$("p2").value="";$("fmo").value="";$("save").textContent="Lưu & trừ điểm";$("cancel").style.display="none";upd()}
+async function save(){if($("save").disabled)return;const hs=(await sha(sig())).slice(0,12);const r={id:editId||("r"+Date.now()),flc:$("ffc").value,cf:conf.f,cc:conf.c,hash:hs,date:$("fd").value,ca:$("fca").value,cls:$("fcl").value,flag:$("ffl").value.trim(),mon:$("fmo").value.trim(),ht:[0,1,2,3,4].map(i=>Math.max(0,+$("ht"+i).value||0)),vio:draft.map(v=>({...v})),note:$("fnote").value.trim(),ts:new Date().toISOString()};
+r.uid=UID||"";await enq({t:"rec",r});const n=dedOf(r);reset();msg("msg","✔ Đã lưu lớp "+r.cls+" – "+r.date+". Điểm trừ nề nếp: "+n+"đ."+(OB.length?" Đang chờ đồng bộ – sẽ tự gửi khi có mạng.":""))}
+function edit(id){const r=recs.find(x=>x.id===id);if(!r)return;editId=id;$("fd").value=r.date;$("fca").value=r.ca;$("fcl").value=r.cls;$("ffl").value=r.flag;$("fmo").value=r.mon;r.ht.forEach((v,i)=>$("ht"+i).value=v);draft=r.vio.map(v=>({...v}));$("fnote").value=r.note||"";conf={f:0,c:0,sig:""};pend=null;$("p1").value=$("p2").value="";$("ffc").value=r.flc||$("ffc").value;$("save").textContent="Cập nhật (cần xác nhận lại)";$("cancel").style.display="block";tab("in");upd();scrollTo(0,0)}
+// ---- nhật ký
+let delArm=null;
+function showLog(){const c=$("lcl").value,w=+$("lwk").value||0;const l=recs.filter(r=>(!c||r.cls===c)&&(!w||wk(r.date)==w)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+$("ll").innerHTML=l.length?l.map(r=>{const d=dedOf(r),h=htOf(r.ht),n=nnOf(d);return`<div class="card"><b>${esc(r.cls)}</b> · ${r.date} · ${r.ca} · Tuần ${wk(r.date)}<div class="mut">Cờ đỏ: ${esc(r.flag)} · Lớp xác nhận: ${esc(r.mon)}</div>
+<div>Học tập: ${f1(h)} · Nề nếp: ${f1(n)} (−${d}đ) · <b>TBQ ${f1(tbq(h,n))}</b></div>${r.vio.map(v=>`<div class="mut">• ${esc(V[v.k][1])}: ${v.q}×${v.p}đ</div>`).join("")}${r.note?`<div class="mut">Ghi chú: ${esc(r.note)}</div>`:""}
+<div class="g2" style="margin-top:6px"><button class="b s" data-e="${r.id}">Sửa</button><button class="b s" data-d="${r.id}">${delArm===r.id?"Bấm lần nữa để XÓA":"Xóa"}</button></div></div>`}).join(""):'<div class="card mut">Chưa có dữ liệu.</div>'}
+// ---- xếp hạng
+function pickVal(){const k=$("rkind").value,ps=periods(k);$("rvl").textContent={w:"Tuần",m:"Tháng",s:"Học kỳ",y:"Năm học"}[k];
+if(k==="y"){$("rvw").innerHTML='<input value="2026–2027" disabled id="rv">';return}
+const cur=$("rv")?$("rv").value:"";$("rvw").innerHTML='<select id="rv">'+ps.map(p=>`<option value="${p}">${k==="s"?"HK"+p:k==="w"?"Tuần "+p:p}</option>`).join("")+"</select>";if(ps.includes(cur)||ps.map(String).includes(cur))$("rv").value=cur;showRk()}
+function showRk(){const k=$("rkind").value,v=$("rv")?$("rv").value:"";const rs=recs.filter(r=>inP(r,k,v));const l=rank(rs,$("rkh").value);
+$("rt").innerHTML=l.length?`<table><tr><th>Hạng</th><th>Lớp</th><th>Học tập</th><th>Nề nếp</th><th>TBQ</th><th>Xếp loại</th></tr>`+l.map(x=>`<tr><td>${x.rk}</td><td><b>${esc(x.c)}</b></td><td>${f1(x.ht)}</td><td>${f1(x.nn)}</td><td><b>${f1(x.tbq)}</b></td><td class="${x.tbq<6.5?"low":""}">${xl(x.tbq)}${x.tbq<6.5&&k==="w"?"<br><small>Lao động công ích</small>":""}</td></tr>`).join("")+"</table>":'<span class="mut">Chưa có dữ liệu.</span>'}
+// ---- excel
+function buildWB(){const wb=[],A=(n,rows)=>wb.push([n,rows]);
+const so=[...recs].sort((a,b)=>a.date>b.date?1:-1);
+A("Nhật ký trực ban",[["Ngày","Tuần","Tháng","Ca","Lớp","Cờ đỏ trực ban","Lớp của cờ đỏ","Đại diện lớp xác nhận","Cờ đỏ xác nhận (PIN) lúc","Lớp xác nhận (PIN) lúc","Mã nội dung","T","K","Đ","Y","Không ký","Điểm học tập","Tổng điểm trừ","Điểm nề nếp","TBQ","Ghi chú","Thời điểm nhập"],...so.map(r=>{const d=dedOf(r),h=htOf(r.ht),n=nnOf(d);return[r.date,wk(r.date),mon(r.date),r.ca,r.cls,r.flag,r.flc||"",r.mon,r.cf?new Date(r.cf).toLocaleString("vi-VN"):"",r.cc?new Date(r.cc).toLocaleString("vi-VN"):"",r.hash||"",...r.ht,h==null?"":+h.toFixed(2),d,+n.toFixed(2),+tbq(h,n).toFixed(2),r.note||"",r.ts]})]);
+A("Chi tiết lỗi",[["Ngày","Tuần","Lớp","Nhóm","Lỗi vi phạm","Số lượng","Điểm/đơn vị","Điểm trừ","Cờ đỏ","Đại diện lớp xác nhận"],...so.flatMap(r=>r.vio.map(v=>{const c=V[v.k];return[r.date,wk(r.date),r.cls,c[0],c[1]+" ("+c[3]+")",v.q,v.p,v.q*v.p,r.flag,r.mon]}))]);
+const lg=(name,kind,lab)=>{const rows=[["Kỳ","Hạng","Lớp","Điểm học tập","Điểm nề nếp","TBQ","Xếp loại"]];periods(kind).forEach(p=>{rank(recs.filter(r=>inP(r,kind,p)),"").forEach(x=>rows.push([lab(p),x.rk,x.c,x.ht==null?"":+x.ht.toFixed(2),+x.nn.toFixed(2),+x.tbq.toFixed(2),xl(x.tbq)]))});if(kind==="y")rank(recs,"").forEach(x=>rows.push(["Cả năm 2026–2027",x.rk,x.c,x.ht==null?"":+x.ht.toFixed(2),+x.nn.toFixed(2),+x.tbq.toFixed(2),xl(x.tbq)]));A(name,rows)};
+lg("Xếp hạng tuần","w",p=>"Tuần "+p);lg("Xếp hạng tháng","m",p=>"Tháng "+p);lg("Xếp hạng học kỳ","s",p=>"HK"+p);
+const ry=[["Kỳ","Hạng","Lớp","Điểm học tập","Điểm nề nếp","TBQ","Xếp loại"]];rank(recs,"").forEach(x=>ry.push(["Cả năm 2026–2027",x.rk,x.c,x.ht==null?"":+x.ht.toFixed(2),+x.nn.toFixed(2),+x.tbq.toFixed(2),xl(x.tbq)]));A("Xếp hạng năm học",ry);return wb}
+async function dl(name,data,id){try{let d=null;try{d=await claude.use("downloads")}catch(e){}
+if(d){await d.save({filename:name,data});msg(id,"Đã gửi yêu cầu lưu file: "+name);return}
+const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data])),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg(id,"Đã tạo file "+name+" (xem thư mục Tải xuống).")}catch(e){msg(id,e&&e.code==="declined"?"Bạn đã hủy tải.":"Lỗi tải file: "+(e&&e.message||e))}}
+// ---- ghi .xlsx không cần thư viện
+function crc32(b){const t=crc32.t||(crc32.t=Array.from({length:256},(_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;return c>>>0}));let r=-1;for(let i=0;i<b.length;i++)r=t[(r^b[i])&255]^(r>>>8);return(r^-1)>>>0}
+function zip(files){const en=new TextEncoder(),P=[],C=[];let off=0,cs=0;
+for(const[n,d]of files){const nb=en.encode(n),db=en.encode(d),c=crc32(db),h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,c,true);h.setUint32(18,db.length,true);h.setUint32(22,db.length,true);h.setUint16(26,nb.length,true);P.push(new Uint8Array(h.buffer),nb,db);
+const g=new DataView(new ArrayBuffer(46));g.setUint32(0,0x02014b50,true);g.setUint16(4,20,true);g.setUint16(6,20,true);g.setUint16(8,0x0800,true);g.setUint32(16,c,true);g.setUint32(20,db.length,true);g.setUint32(24,db.length,true);g.setUint16(28,nb.length,true);g.setUint32(42,off,true);C.push(new Uint8Array(g.buffer),nb);off+=30+nb.length+db.length}
+C.forEach(x=>cs+=x.length);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+return new Blob([...P,...C,new Uint8Array(e.buffer)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
+const xe=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,"");
+const col=n=>{let s="";for(n++;n>0;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s};
+function mkXlsx(sheets){const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',used=new Set(),nm=sheets.map(([n])=>{let b=n.replace(/[\\\/?*\[\]:]/g,"").slice(0,31)||"Sheet",k=b,i=2;while(used.has(k))k=b.slice(0,28)+" "+i++;used.add(k);return k});
+const f=[["[Content_Types].xml",H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("")+"</Types>"],
+["_rels/.rels",H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+["xl/workbook.xml",H+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+nm.map((n,i)=>'<sheet name="'+xe(n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join("")+"</sheets></workbook>"],
+["xl/_rels/workbook.xml.rels",H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join("")+"</Relationships>"]];
+sheets.forEach(([_,rows],i)=>f.push(["xl/worksheets/sheet"+(i+1)+".xml",H+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+rows.map((r,ri)=>'<row r="'+(ri+1)+'">'+r.map((v,ci)=>v===""||v==null?"":typeof v==="number"&&isFinite(v)?'<c r="'+col(ci)+(ri+1)+'"><v>'+v+"</v></c>":'<c r="'+col(ci)+(ri+1)+'" t="inlineStr"><is><t xml:space="preserve">'+xe(v)+"</t></is></c>").join("")+"</row>").join("")+"</sheetData></worksheet>"]));
+return zip(f)}
+function exportXL(){if(!recs.length){msg("xmsg","Chưa có dữ liệu để xuất.");return}dl("Co_do_truc_ban_"+new Date().toISOString().slice(0,10)+".xlsx",mkXlsx(buildWB()),"xmsg")}
+// ---- xác nhận 2 bên
+async function sha(s){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("cdtb|"+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){let h=5381;for(const c of "cdtb|"+s)h=(h*33^c.charCodeAt(0))>>>0;return"x"+h}}
+async function admOK(p){return !!cfg.adm&&(await sha("a|"+p))===cfg.adm}
+function sig(){return JSON.stringify([$("fd").value,$("fca").value,$("fcl").value,$("ffl").value.trim(),$("ffc").value,$("fmo").value.trim(),[0,1,2,3,4].map(i=>+$("ht"+i).value||0),draft,$("fnote").value.trim()])}
+const nk=s=>s.trim().toLowerCase().replace(/\s+/g," ");
+function basicOK(){return $("fd").value&&$("fcl").value&&$("ffl").value.trim()&&$("fmo").value.trim()&&$("ffc").value!==$("fcl").value&&nk($("ffl").value)!==nk($("fmo").value)}
+let pend=null,tries=0,lock=0;
+async function cfm(kind){const out=t=>msg("pmsg",t);
+if(!basicOK()){out("Hãy nhập đủ thông tin; lớp của cờ đỏ phải khác lớp được chấm và tên cờ đỏ khác tên đại diện lớp.");return}
+if(Date.now()<lock){out("Nhập sai nhiều lần – chờ "+Math.ceil((lock-Date.now())/1000)+" giây.");return}
+const pi=$(kind==="c"?"p2":"p1"),pin=pi.value;if(!/^\d{4,8}$/.test(pin)){out("PIN gồm 4–8 chữ số.");return}
+const store=kind==="c"?cfg.pins:cfg.fpins,key=kind==="c"?$("fcl").value:nk($("ffl").value),hh=await sha("p|"+pin),who=kind==="c"?"lớp "+key:"cờ đỏ "+$("ffl").value.trim();
+if(!store[key]){if(!pend||pend.kind!==kind||pend.key!==key){pend={kind,key,hh};pi.value="";out("Chưa có PIN cho "+who+". Nhập PIN mới thêm một lần nữa để tạo (hãy nhớ, đừng cho bên kia biết).");return}
+if(pend.hh!==hh){pend=null;pi.value="";out("PIN nhập lại không khớp. Làm lại.");return}store[key]=hh;pend=null;await enq({t:"pin",kind,key,h:hh})}
+else if(store[key]!==hh){tries++;pi.value="";if(tries>=5){lock=Date.now()+60000;tries=0}out("Sai PIN của "+who+".");return}
+tries=0;pi.value="";conf[kind]=Date.now();conf.sig=sig();out("");upd()}
+// ---- UI
+function tab(t){["in","log","rk","cf"].forEach(s=>$(s).hidden=s!==t);document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="log")showLog();if(t==="rk")pickVal()}
+function init(){load();fill();$("fd").value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$("cw1").value=cfg.w1;$("cs2").value=cfg.s2;$("cba").value=cfg.base;$("cdi").value=cfg.div;$("cmh").value=cfg.minhs;$("ccl").value=cfg.cls;
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
+$("in").addEventListener("input",e=>{const t=e.target;if(t.dataset.f){draft[+t.dataset.i][t.dataset.f]=Math.max(0,+t.value||0)}upd()});$("in").addEventListener("change",upd);
+$("vadd").onclick=()=>{const k=+$("vsel").value;draft.push({k,q:1,p:V[k][2]});upd()};
+$("vl").addEventListener("click",e=>{const x=e.target.dataset.x;if(x!=null){draft.splice(+x,1);upd()}});
+$("save").onclick=save;$("cancel").onclick=reset;
+$("lcl").onchange=$("lwk").oninput=showLog;
+$("ll").addEventListener("click",e=>{const t=e.target;if(t.dataset.e)edit(t.dataset.e);if(t.dataset.d){if(delArm===t.dataset.d){admOK($("ladm").value).then(ok=>{if(ok){const di=delArm;delArm=null;enq({t:"del",id:di}).then(()=>{msg("lmsg","Đã xóa."+(OB.length?" (chờ đồng bộ)":""));showLog()});return}else msg("lmsg","Cần nhập đúng PIN quản trị (đặt trong Cài đặt) để xóa.");showLog()})}else{delArm=t.dataset.d;showLog()}}});
+$("rkind").onchange=pickVal;$("rvw").addEventListener("change",showRk);$("rkh").onchange=showRk;$("xl").onclick=exportXL;
+$("csv").onclick=async()=>{const nw=$("cnw").value;if(nw&&!/^\d{4,8}$/.test(nw)){msg("cmsg","PIN quản trị mới gồm 4–8 chữ số.");return}
+if(cfg.adm){if(!await admOK($("cad").value)){msg("cmsg","Cần nhập đúng PIN quản trị hiện tại.");return}}else if(!nw){msg("cmsg","Lần đầu: hãy đặt PIN quản trị ở ô PIN mới.");return}
+cfg={...cfg,w1:$("cw1").value||DEF.w1,s2:$("cs2").value||DEF.s2,base:+$("cba").value||250,div:+$("cdi").value||25,minhs:Math.max(0,+$("cmh").value||0),cls:$("ccl").value||DEF.cls,adm:nw?await sha("a|"+nw):cfg.adm};if(!await putCfg("cmsg"))return;fill();upd();$("cnw").value=$("cad").value="";msg("cmsg","✔ Đã lưu cài đặt.")};
+$("rpb").onclick=async()=>{if(!await admOK($("cad").value)){msg("cmsg","Cần nhập đúng PIN quản trị hiện tại.");return}const v=$("rpt").value;if(!await delPins(v,"cmsg"))return;if(v==="f")cfg.fpins={};else delete cfg.pins[v.slice(2)];persist();$("cad").value="";msg("cmsg","✔ Đã đặt lại. Lần xác nhận kế tiếp sẽ tạo PIN mới.")};
+$("b1").onclick=()=>cfm("f");$("b2").onclick=()=>cfm("c");
+$("bk").onclick=()=>dl("sao_luu_co_do.json",new Blob([JSON.stringify({cfg,recs})],{type:"application/json"}),"bmsg");
+$("mg").onclick=async()=>{if(cfg.adm&&!await admOK($("cad").value)){msg("bmsg","Nhập PIN quản trị hiện tại (mục Cài đặt, ô trên) để gộp.");return}rmode="merge";$("rf").click()};
+$("rs").onclick=async()=>{rmode="restore";if(cfg.adm&&!await admOK($("cad").value)){msg("bmsg","Nhập PIN quản trị hiện tại (mục Cài đặt, ô trên) để khôi phục.");return}$("rf").click()};
+$("rf").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const j=JSON.parse(r.result);if(!Array.isArray(j.recs))throw 0;const okR=x=>x&&x.id&&x.cls&&x.date&&Array.isArray(x.ht)&&x.ht.length===5&&Array.isArray(x.vio)&&x.vio.every(v=>V[v.k]);
+if(rmode==="merge"){let n=0;for(const x of j.recs.filter(okR)){const i=recs.findIndex(y=>y.id===x.id);if(i<0||(recs[i].ts||"")<(x.ts||"")){await enq({t:"rec",r:{...x,uid:x.uid||UID||""}});n++}}
+const jp=j.cfg||{};for(const[kind,m,have]of[["c",jp.pins||{},cfg.pins],["f",jp.fpins||{},cfg.fpins]])for(const k in m)if(!have[k]){have[k]=m[k];await enq({t:"pin",kind,key:k,h:m[k]})}
+persist();msg("bmsg","✔ Đã gộp "+n+" bản ghi mới"+(OB.length?"; đang chờ đồng bộ "+OB.length+" mục.":".")+" Bỏ qua "+(j.recs.length-n)+" bản ghi trùng hoặc không hợp lệ.");return}
+const jc=j.cfg||{},keep={pins:{...(jc.pins||{}),...cfg.pins},fpins:{...(jc.fpins||{}),...cfg.fpins}};cfg={...DEF,...jc,...keep};if(DB){if(!await putCfg("bmsg"))return;for(const x of j.recs){if(!await putRec(x,"bmsg"))return}}recs=j.recs;persist();fill();upd();msg("bmsg","✔ Đã khôi phục "+recs.length+" bản ghi.")}catch(x){msg("bmsg","File không hợp lệ.")}};r.readAsText(f)};
+if(window.addEventListener){addEventListener("online",()=>{flush();updMode()});addEventListener("offline",updMode);setInterval(()=>{flush();updMode()},20000)}
+upd();updMode();startDB()}
+if(typeof window!=="undefined"&&!window.__TEST)init();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
