@@ -1,10 +1,8 @@
-// Dán cấu hình Firebase của bạn vào đây (xem HUONG_DAN.md, bước 3).
-// Để trống apiKey thì app vẫn chạy ở chế độ cục bộ (chỉ lưu trên máy).
 window.FIREBASE_CONFIG={
-  apiKey:"",
-  authDomain:"",
-  projectId:"",
-  storageBucket:"",
-  messagingSenderId:"",
-  appId:""
+  apiKey:"AIzaSyBP2-XdFHnTbOzl8TTsjlBz2xb-bk6UA0o",
+  authDomain:"co-do-phu-quy.firebaseapp.com",
+  projectId:"co-do-phu-quy",
+  storageBucket:"co-do-phu-quy.firebasestorage.app",
+  messagingSenderId:"382200472744",
+  appId:"1:382200472744:web:8099bef8b115accb1b8e9d"
 };
