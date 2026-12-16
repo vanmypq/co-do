@@ -1,5 +1,5 @@
 // Tăng số phiên bản V mỗi khi cập nhật app để máy cũ tải bản mới.
-const V="cdtb-v1",PRE=["./","index.html","manifest.webmanifest","firebase-config.js","icon-192.png","icon-512.png"];
+const V="cdtb-v4",PRE=["./","index.html","manifest.webmanifest","firebase-config.js","icon-192.png","icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(PRE)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim()))});
 self.addEventListener("fetch",e=>{const r=e.request,u=new URL(r.url);if(r.method!=="GET")return;

@@ -61,7 +61,14 @@ button.b.s{background:var(--ac);color:var(--tx);border:1px solid var(--bd)}butto
 <label>Chỉ trừ lỗi tính theo HS khi số HS vi phạm ≥ (0 = luôn trừ)</label><input type="number" id="cmh" min="0">
 <label>Danh sách lớp (cách nhau dấu phẩy)</label><input id="ccl">
 <label>PIN quản trị hiện tại (cần để lưu, khôi phục, đặt lại PIN)</label><input type="password" id="cad" inputmode="numeric"><label>PIN quản trị mới (lần đầu bắt buộc đặt; sau này bỏ trống nếu không đổi)</label><input type="password" id="cnw" inputmode="numeric"><label>Đặt lại PIN khi bị quên</label><select id="rpt"></select><button class="b s" id="rpb" style="width:100%;margin-top:6px">Đặt lại PIN đã chọn</button><button class="b" id="csv" style="width:100%;margin-top:10px">Lưu cài đặt</button><div id="cmsg"></div></div>
-<div class="card"><h3>Sao lưu dữ liệu</h3><div class="g2"><button class="b s" id="bk">Tải bản sao lưu</button><button class="b s" id="rs">Khôi phục từ file</button></div><button class="b s" id="mg" style="width:100%;margin-top:8px">Gộp gói ngoại tuyến vào dữ liệu chung</button><input type="file" id="rf" accept=".json" hidden><div id="bmsg"></div>
+<div class="card"><h3>Danh mục lỗi nề nếp</h3><label>Chọn lỗi để sửa hoặc ẩn</label><select id="vm"></select>
+<label>Nhóm</label><input id="vmg" list="vmgl" autocomplete="off"><datalist id="vmgl"></datalist>
+<label>Nội dung lỗi</label><input id="vmn" autocomplete="off">
+<div class="g2"><div><label>Điểm trừ / đơn vị</label><input type="number" id="vmp" min="0" step="1"></div><div><label>Đơn vị tính</label><select id="vmu"><option>HS</option><option>lớp</option><option>lần</option><option>ghế</option><option>món</option><option>ĐV</option></select></div></div>
+<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="vmh" style="width:auto;margin:0" checked> Hiện trong danh sách chọn khi nhập số</label>
+<div class="g2" style="margin-top:8px"><button class="b s" id="vmsv">Lưu sửa lỗi đang chọn</button><button class="b s" id="vmad">Thêm thành lỗi mới</button></div>
+<p class="mut">Cần nhập đúng PIN quản trị ở ô "PIN quản trị hiện tại" phía trên. Lỗi không bao giờ bị xóa hẳn: bỏ tick "Hiện…" là ẩn khỏi danh sách nhập, các bản ghi cũ vẫn giữ nguyên. Sửa tên lỗi sẽ đổi tên hiển thị cả ở bản ghi cũ; muốn giữ lịch sử thì ẩn lỗi cũ rồi thêm lỗi mới. Điểm trừ đã lưu trong bản ghi cũ không đổi.</p><div id="vmsg"></div></div>
+<div class="card"><h3>Sao lưu dữ liệu</h3><div class="g2"><button class="b s" id="bk">Tải bản sao lưu</button><button class="b s" id="rs">Khôi phục từ file</button></div><button class="b s" id="mg" style="width:100%;margin-top:8px">Gộp gói ngoại tuyến vào dữ liệu chung</button><button class="b s" id="shall" style="width:100%;margin-top:8px">Gửi toàn bộ dữ liệu sang Google Sheet</button><input type="file" id="rf" accept=".json" hidden><div id="bmsg"></div>
 <p class="mut">Chế độ dùng chung: dữ liệu lưu trên máy chủ, mọi máy cùng thấy. Vẫn nên tải Excel và sao lưu mỗi tuần.</p></div></section>
 </main>
 <script src="firebase-config.js"></script>
@@ -81,18 +88,34 @@ try{return await(p||(p=init().catch(e=>{p=null;throw e})))}catch(e){return new P
 })();
 </script>
 <script>
-const V=[["Sĩ số","Vắng học có phép",1,"HS"],["Sĩ số","Vắng học không phép",20,"HS"],["Sĩ số","Đi học trễ, vào lớp trễ",5,"HS"],["Sĩ số","Bỏ tiết",10,"HS"],["Sĩ số","Không điểm danh sĩ số trên bảng",20,"lớp"],["Sĩ số","Điểm danh không chính xác / báo cáo sai (50–100)",50,"lớp"],["Sĩ số","Điểm danh trễ",5,"lớp"],["Sĩ số","Báo cáo chậm hoặc không nghiêm túc",20,"lớp"],
+const VB=[["Sĩ số","Vắng học có phép",1,"HS"],["Sĩ số","Vắng học không phép",20,"HS"],["Sĩ số","Đi học trễ, vào lớp trễ",5,"HS"],["Sĩ số","Bỏ tiết",10,"HS"],["Sĩ số","Không điểm danh sĩ số trên bảng",20,"lớp"],["Sĩ số","Điểm danh không chính xác / báo cáo sai (50–100)",50,"lớp"],["Sĩ số","Điểm danh trễ",5,"lớp"],["Sĩ số","Báo cáo chậm hoặc không nghiêm túc",20,"lớp"],
 ["Đồng phục","Đồng phục không đúng quy định",50,"HS"],["Đồng phục","Không đeo dây lưng / dây lưng sai màu (đen)",10,"HS"],["Đồng phục","Không đeo khăn quàng, bảng tên, huy hiệu",10,"HS"],["Đồng phục","Không mang giày / giày khác màu (sáng thứ 2, lễ: giày trắng)",10,"HS"],["Đồng phục","Tóc dài, tóc kiểu, nhuộm màu, sơn móng tay, trang điểm",50,"HS"],["Đồng phục","Đeo khăn quàng, bảng tên, huy hiệu trễ",5,"HS"],["Đồng phục","Tháo khăn quàng khi chưa về đến nhà",5,"HS"],["Đồng phục","Áo ngoài quần, xắn ống quần, kiểu cách",20,"HS"],["Đồng phục","Dép lê, giày quai hậu, ra ngoài không mang dép/giày",20,"HS"],["Đồng phục","Áo trong khác màu (nam/nữ)",50,"HS"],["Đồng phục","Xăm mình hoặc sử dụng hình xăm trên cơ thể",50,"HS"],
 ["Vệ sinh","Lớp không tham gia lao động theo phân công",100,"lớp"],["Vệ sinh","Giỏ rác không túi đựng / không đổ rác theo quy định",20,"lớp"],["Vệ sinh","Lớp học, hành lang không sạch (trễ 15đ)",30,"lớp"],["Vệ sinh","Ăn quà, xả rác, ăn trong giờ học",20,"HS"],["Vệ sinh","Thiếu khăn lau bảng, thước",10,"món"],["Vệ sinh","Bôi bẩn, giẫm đạp, vẽ bậy lên tường, bàn, ghế, cửa",100,"HS"],["Vệ sinh","Bỏ rác không đúng nơi quy định",30,"lớp"],["Vệ sinh","Gom hoặc để rác trong phòng học",30,"lớp"],["Vệ sinh","Bỏ rác vào hộc bàn",10,"HS"],["Vệ sinh","Ăn kẹo cao su, làm bẩn",30,"HS"],["Vệ sinh","Sắp xếp bàn ghế không ngay ngắn",20,"lớp"],["Vệ sinh","Bẻ cành, phá hoại cây xanh",100,"HS"],
 ["Sinh hoạt","Đọc '5 điều Bác Hồ dạy' không nghiêm túc (HS)",10,"HS"],["Sinh hoạt","Đọc '5 điều Bác Hồ dạy' không nghiêm túc (lớp)",50,"lớp"],["Sinh hoạt","Chào cờ, hoạt động không nghiêm túc (lớp)",100,"lớp"],["Sinh hoạt","Chào cờ, hoạt động không nghiêm túc (HS)",10,"HS"],["Sinh hoạt","Không mang ghế vào sau chào cờ (lớp)",100,"lớp"],["Sinh hoạt","Không mang ghế vào (theo ghế)",10,"ghế"],["Sinh hoạt","Không hát / hát Quốc ca, Đội ca không nghiêm túc (lớp)",100,"lớp"],["Sinh hoạt","Không hát / hát không nghiêm túc (HS)",10,"HS"],["Sinh hoạt","Không sinh hoạt 15' đầu giờ / gây ồn (lớp)",30,"lớp"],["Sinh hoạt","Không sinh hoạt 15' đầu giờ / gây ồn (HS)",5,"HS"],["Sinh hoạt","Cờ đỏ kiểm tra không báo cáo kết quả cho BCH",30,"lần"],["Sinh hoạt","Cờ đỏ báo cáo không trung thực",50,"lần"],
 ["Nội quy","Đội viên vắng sinh hoạt Đội / không tham gia phong trào",30,"ĐV"],["Nội quy","Đội viên vắng sinh hoạt Chi đội mẫu",50,"ĐV"],["Nội quy","Ngồi/leo trèo lan can, tường, hàng rào",50,"HS"],["Nội quy","Xếp hàng chậm, lộn xộn (chào cờ, các buổi lễ)",50,"lớp"],["Nội quy","Không tham gia tập TD giữa giờ, múa sân trường",10,"HS"],["Nội quy","Chơi (đá bóng, đánh bóng…) không đúng quy định",50,"HS"],["Nội quy","Nói tục, chửi thề",50,"HS"],["Nội quy","Điều khiển xe chạy trong sân trường",50,"HS"],["Nội quy","Để xe không đúng nơi quy định",10,"HS"],["Nội quy","Đi xe không đội mũ bảo hiểm / vi phạm ATGT (≥100)",100,"lần"],["Nội quy","Phá hoại thiết bị điện, lớp học, tài sản (≥200)",200,"lần"],["Nội quy","Gây gổ, đánh nhau (≥200)",200,"lần"],["Nội quy","Dùng điện thoại trong giờ học/hoạt động",100,"HS"]];
-const DEF={w1:"2026-09-07",s2:"2027-01-18",base:250,div:25,minhs:0,cls:"6A1,6A2,6A3,6A4,7A1,7A2,7A3,7A4,8A1,8A2,8A3,9A1,9A2,9A3,9A4",pins:{},fpins:{},adm:""};
+const V=VB.map(x=>x.slice()),UNK=["Khác","(lỗi chưa tải về máy)",0,"lần"];
+const DEF={w1:"2026-09-07",s2:"2027-01-18",base:250,div:25,minhs:0,cls:"6A1,6A2,6A3,6A4,7A1,7A2,7A3,7A4,8A1,8A2,8A3,9A1,9A2,9A3,9A4",pins:{},fpins:{},adm:"",vo:{},vx:[],vh:[]};
 let cfg={...DEF},recs=[],draft=[],editId=null,conf={f:0,c:0,sig:""};
 const $=i=>document.getElementById(i),KEY="cdtb_v1";
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j){cfg={...DEF,...j.cfg};recs=j.recs||[];OB=j.out||[];SYN=!!j.syn}}catch(e){}}
 let DB=null,UID=null,OB=[],SYN=false,LOCALONLY=false,PERM=false,flushing=false,OFFFILE=false,rmode="restore";
+let SQ=[],shBusy=false;try{SQ=JSON.parse(localStorage.getItem("cdtb_sq")||"[]")}catch(e){}
+const sqSave=()=>{try{localStorage.setItem("cdtb_sq",JSON.stringify(SQ))}catch(e){}};
+function shRow(r){const h=r.ht||[],vs=(r.vio||[]).map(v=>{const c=V[v.k];return c?c[0]+": "+c[1]+" ×"+v.q+(v.p!==c[2]?" ("+v.p+"đ)":""):""}).filter(Boolean).join("; ");
+return{id:r.id,ts:r.ts||"",date:r.date||"",tuan:wk(r.date),thang:mon(r.date),hk:sem(r.date),ca:r.ca||"",lop:r.cls||"",codo:r.flag||"",lop_codo:r.flc||"",daidien:r.mon||"",tot:h[0]||0,kha:h[1]||0,dat:h[2]||0,yeu:h[3]||0,khongky:h[4]||0,diemtru:dedOf(r),loi:vs,ghichu:r.note||"",nguoinhap:r.uid||"",vio_json:JSON.stringify(r.vio||[])}}
+function shPost(o){return fetch(window.SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:window.SHEET_KEY||"",cfg:{base:+cfg.base,div:+cfg.div,w1:cfg.w1,s2:cfg.s2,cls:cfg.cls},...o})}).then(r=>r.json())}
+function sheetPush(o){if(!window.SHEET_URL)return;
+if(o.t==="rec"){SQ=SQ.filter(x=>x.id!==o.r.id);SQ.push({op:"rec",id:o.r.id,row:shRow(o.r)})}
+else if(o.t==="del"){SQ=SQ.filter(x=>x.id!==o.id);SQ.push({op:"del",id:o.id})}else return;
+sqSave();updMode();shFlush()}
+async function shFlush(){if(!window.SHEET_URL||shBusy||!SQ.length||(typeof navigator!=="undefined"&&navigator.onLine===false))return;shBusy=true;let ok=true;
+try{while(SQ.length){const j=await shPost({...SQ[0],more:SQ.length>1});if(!j||!j.ok)throw 0;SQ.shift();sqSave();updMode()}}catch(e){ok=false}
+finally{shBusy=false;updMode();if(!ok)setTimeout(shFlush,60000)}}
+window.addEventListener("online",shFlush);
+$("shall").addEventListener("click",async()=>{if(!window.SHEET_URL){msg("bmsg","Chưa dán SHEET_URL trong firebase-config.js.");return}
+msg("bmsg","Đang gửi…");try{const j=await shPost({op:"replace",rows:recs.map(shRow)});msg("bmsg",j&&j.ok?"✔ Đã ghi "+j.n+" dòng sang Google Sheet.":"Không ghi được: "+((j&&j.error)||"lỗi"))}catch(e){msg("bmsg","Không kết nối được Google Sheet (kiểm tra SHEET_URL và quyền truy cập).")}});
 function persist(){try{localStorage.setItem(KEY,JSON.stringify({cfg,recs,out:OB,syn:SYN}))}catch(e){}}
-const CFGK=["w1","s2","base","div","minhs","cls","adm"],pick=()=>Object.fromEntries(CFGK.map(k=>[k,cfg[k]]));
+const CFGK=["w1","s2","base","div","minhs","cls","adm","vo","vx","vh"],pick=()=>Object.fromEntries(CFGK.map(k=>[k,cfg[k]]));
 const T=p=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j({code:"offline"}),8000))]);
 function failMsg(id,e){msg(id,e&&(e.code==="offline"||e.code==="unavailable")?"Đang mất mạng hoặc chưa kết nối – chức năng này cần có mạng.":"Không ghi được lên dữ liệu dùng chung ("+(e&&e.code||"lỗi")+"). Cần đăng nhập claude.ai và được cấp quyền nhập (Contributor).")}
 const need=id=>{if(LOCALONLY)return true;failMsg(id,{code:"offline"});return false};
@@ -101,10 +124,10 @@ async function putCfg(id){if(!DB){if(need(id)){persist();return true}return fals
 async function delPins(v,id){if(!DB){if(need(id)){persist();return true}return false}try{const s=await T(DB.collection("pins").get());for(const d of s.docs){const x=d.data();if(v==="f"?x.kind==="f":(x.kind==="c"&&x.key===v.slice(2)))await T(DB.doc("pins/"+d.id).delete())}return true}catch(e){failMsg(id,e);return false}}
 async function applyOp(o){if(o.t==="rec")await T(DB.doc("records/"+o.r.id).set(o.r));else if(o.t==="del")await T(DB.doc("records/"+o.id).delete());else if(o.t==="pin")await T(DB.doc("pins/"+o.kind+"_"+(await sha(o.key)).slice(0,20)).set({kind:o.kind,key:o.key,h:o.h}))}
 async function flush(){if(!DB||flushing||!OB.length||(typeof navigator!=="undefined"&&navigator.onLine===false))return;flushing=true;PERM=false;try{while(OB.length){try{await applyOp(OB[0])}catch(e){PERM=!!e&&(e.code==="not_granted"||e.code==="revoked");break}OB.shift();persist()}}finally{flushing=false;updMode()}}
-async function enq(o){if(!LOCALONLY)OB.push(o);if(o.t==="rec"){const i=recs.findIndex(x=>x.id===o.r.id);if(i>=0)recs[i]=o.r;else recs.push(o.r)}else if(o.t==="del")recs=recs.filter(x=>x.id!==o.id);persist();updMode();await flush()}
+async function enq(o){if(!LOCALONLY)OB.push(o);if(o.t==="rec"){const i=recs.findIndex(x=>x.id===o.r.id);if(i>=0)recs[i]=o.r;else recs.push(o.r)}else if(o.t==="del")recs=recs.filter(x=>x.id!==o.id);persist();updMode();sheetPush(o);await flush()}
 function mergeRecs(a){OB.forEach(o=>{if(o.t==="rec"){const i=a.findIndex(x=>x.id===o.r.id);if(i>=0)a[i]=o.r;else a.push(o.r)}else if(o.t==="del")a=a.filter(x=>x.id!==o.id)});return a}
 function updMode(){const el=$("mode");if(LOCALONLY){el.textContent=OFFFILE?"📁 Bản ngoại tuyến – dữ liệu lưu trên máy này; có mạng thì tải gói và gộp vào bản dùng chung":"○ Chế độ cục bộ (tài khoản chưa có quyền dùng chung)";return}
-let t=DB?"● Dùng chung":"○ Đang kết nối…";if(typeof navigator!=="undefined"&&navigator.onLine===false)t+=" · 📴 mất mạng";if(OB.length)t+=" · ⏳ "+OB.length+" chờ đồng bộ";if(PERM)t+=" · ⚠ chưa có quyền ghi";el.textContent=t}
+let t=DB?"● Dùng chung":"○ Đang kết nối…";if(typeof navigator!=="undefined"&&navigator.onLine===false)t+=" · 📴 mất mạng";if(OB.length)t+=" · ⏳ "+OB.length+" chờ đồng bộ";if(window.SHEET_URL&&SQ.length)t+=" · 📄 "+SQ.length+" chờ gửi Sheet";if(PERM)t+=" · ⚠ chưa có quyền ghi";el.textContent=t}
 function afterSync(){if(!$("log").hidden)showLog();if(!$("rk").hidden)pickVal()}
 async function startDB(){let d=null;if(typeof claude==="undefined"){LOCALONLY=true;OFFFILE=true;OB=[];updMode();return}try{d=await Promise.race([claude.use("db"),new Promise(r=>setTimeout(()=>r(undefined),12000))])}catch(e){d=null}
 if(d===undefined){updMode();setTimeout(startDB,15000);return}
@@ -112,7 +135,7 @@ if(!d){LOCALONLY=true;OB=[];updMode();return}
 if(DB)return;DB=d;if(!SYN){cfg.adm="";cfg.pins={};cfg.fpins={}}updMode();
 try{const u=await claude.use("user");UID=u&&u.id?await u.id():null}catch(e){}
 DB.collection("records").onSnapshot(s=>{SYN=true;recs=mergeRecs(s.docs.map(x=>x.data()));persist();afterSync()},e=>{$("mode").textContent="⚠ Lỗi đồng bộ: "+(e&&e.code||"")});
-DB.doc("meta/cfg").onSnapshot(s=>{if(s.exists){const o=cfg.cls;cfg={...cfg,...s.data()};persist();if(cfg.cls!==o)fill();afterSync()}},()=>{});
+DB.doc("meta/cfg").onSnapshot(s=>{if(s.exists){const o=cfg.cls,ov=JSON.stringify([cfg.vo,cfg.vx,cfg.vh]);cfg={...cfg,...s.data()};persist();if(cfg.cls!==o)fill();else if(JSON.stringify([cfg.vo,cfg.vx,cfg.vh])!==ov){applyV();fillV()}afterSync()}},()=>{});
 DB.collection("pins").onSnapshot(s=>{const a={},b={};s.docs.forEach(x=>{const v=x.data();(v.kind==="c"?a:b)[v.key]=v.h});OB.forEach(o=>{if(o.t==="pin")(o.kind==="c"?a:b)[o.key]=o.h});cfg.pins=a;cfg.fpins=b;persist()},()=>{});
 flush()}
 const classes=()=>cfg.cls.split(",").map(s=>s.trim()).filter(Boolean);
@@ -135,12 +158,34 @@ function periods(kind){const s=new Set();recs.forEach(r=>s.add(kind==="w"?wk(r.d
 function msg(id,t){$(id).innerHTML=t?'<div class="msg">'+t+"</div>":""}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 // ---- nhập
-function fill(){const o=classes().map(c=>`<option>${esc(c)}</option>`).join("");$("fcl").innerHTML=o;$("ffc").innerHTML=o;$("rpt").innerHTML=classes().map(c=>`<option value="c:${esc(c)}">PIN lớp ${esc(c)}</option>`).join("")+'<option value="f">Tất cả PIN cờ đỏ</option>';$("lcl").innerHTML="<option value=''>Tất cả</option>"+o;
-$("vsel").innerHTML=V.map((v,i)=>`<option value="${i}">${v[0]} – ${esc(v[1])} (${v[2]}đ/${v[3]})</option>`).join("")}
+const vEnt=o=>[o.g,o.n,+o.p,o.u];
+function applyV(){V.length=0;VB.forEach((x,i)=>{const o=(cfg.vo||{})[i];V.push(o&&o.n?vEnt(o):x.slice())});(cfg.vx||[]).forEach(o=>V.push(vEnt(o)))}
+const vHid=i=>(cfg.vh||[]).includes(i);
+function fillV(){const el=$("vsel");if(!el)return;el.innerHTML=V.map((v,i)=>vHid(i)?"":`<option value="${i}">${esc(v[0])} – ${esc(v[1])} (${v[2]}đ/${esc(v[3])})</option>`).join("");renderVM()}
+function renderVM(){const el=$("vm");if(!el)return;const cur=el.value;
+el.innerHTML='<option value="-1">➕ (nhập lỗi mới ở các ô bên dưới)</option>'+V.map((v,i)=>`<option value="${i}">${vHid(i)?"[ẩn] ":""}${i>=VB.length?"[mới] ":""}${esc(v[0])} – ${esc(v[1])} (${v[2]}đ/${esc(v[3])})</option>`).join("");
+if(cur&&[...el.options].some(o=>o.value===cur))el.value=cur;
+$("vmgl").innerHTML=[...new Set(V.map(v=>v[0]))].map(g=>`<option value="${esc(g)}">`).join("");loadVM()}
+function loadVM(){const i=+$("vm").value;if(i<0||!V[i]){$("vmg").value=$("vmn").value="";$("vmp").value="";$("vmu").value="lần";$("vmh").checked=true;return}
+const v=V[i];$("vmg").value=v[0];$("vmn").value=v[1];$("vmp").value=v[2];$("vmu").value=v[3];$("vmh").checked=!vHid(i)}
+async function vmAuth(){if(!cfg.adm){msg("vmsg","Hãy đặt PIN quản trị trong mục Cài đặt phía trên trước.");return false}
+if(!await admOK($("cad").value)){msg("vmsg","Cần nhập đúng PIN quản trị hiện tại (ô \"PIN quản trị hiện tại\" ở mục Cài đặt phía trên).");return false}return true}
+function vmRead(){const g=$("vmg").value.trim()||"Khác",n=$("vmn").value.trim(),p=+$("vmp").value,u=$("vmu").value;
+if(!n){msg("vmsg","Nhập nội dung lỗi.");return null}if(!(p>=0)||$("vmp").value===""){msg("vmsg","Nhập điểm trừ cho mỗi đơn vị (số từ 0 trở lên).");return null}return{g,n,p,u}}
+async function vmSave(add){if(!await vmAuth())return;const e=vmRead();if(!e)return;let i=+$("vm").value;
+const keep={vo:{...cfg.vo},vx:[...(cfg.vx||[])],vh:[...(cfg.vh||[])]};
+if(add){i=VB.length+cfg.vx.length;cfg.vx=[...cfg.vx,e]}
+else{if(i<0){msg("vmsg","Chọn lỗi cần sửa ở danh sách phía trên, hoặc bấm \"Thêm thành lỗi mới\".");return}
+if(i<VB.length)cfg.vo={...cfg.vo,[i]:e};else cfg.vx=cfg.vx.map((x,j)=>j===i-VB.length?e:x)}
+const hid=new Set(cfg.vh||[]);if($("vmh").checked)hid.delete(i);else hid.add(i);cfg.vh=[...hid].sort((a,b)=>a-b);
+applyV();if(!await putCfg("vmsg")){cfg={...cfg,...keep};applyV();return}
+fillV();$("vm").value=String(i);loadVM();upd();msg("vmsg",add?"✔ Đã thêm lỗi mới.":"✔ Đã lưu sửa.")}
+function fill(){applyV();const o=classes().map(c=>`<option>${esc(c)}</option>`).join("");$("fcl").innerHTML=o;$("ffc").innerHTML=o;$("rpt").innerHTML=classes().map(c=>`<option value="c:${esc(c)}">PIN lớp ${esc(c)}</option>`).join("")+'<option value="f">Tất cả PIN cờ đỏ</option>';$("lcl").innerHTML="<option value=''>Tất cả</option>"+o;
+fillV()}
 function upd(){const d=$("fd").value;$("fw").value=d?("Tuần "+wk(d)):"";const h=[0,1,2,3,4].map(i=>Math.max(0,+$("ht"+i).value||0));
 const dd=dedOf({vio:draft}),n=nnOf(dd),hh=htOf(h);$("sd").textContent=dd;$("sn").textContent=f1(n);$("sh").textContent=f1(hh);$("st").textContent=f1(tbq(hh,n)).replace(/^/,"");
 $("htr").textContent=h.reduce((a,b)=>a+b,0)?"Tổng "+h.reduce((a,b)=>a+b,0)+" tiết":"";
-$("vl").innerHTML=draft.map((v,i)=>{const c=V[v.k];return`<div class="row"><div class="t">${esc(c[1])}<div class="mut">${c[3]==="HS"&&+cfg.minhs>0&&v.q<+cfg.minhs?"chưa đủ "+cfg.minhs+" HS – không trừ":"= "+v.q*v.p+"đ"}</div></div><input type="number" min="1" value="${v.q}" data-i="${i}" data-f="q" title="Số lượng"><input type="number" min="0" value="${v.p}" data-i="${i}" data-f="p" title="Điểm/đơn vị"><button class="b s" data-x="${i}">✕</button></div>`}).join("");
+$("vl").innerHTML=draft.map((v,i)=>{const c=V[v.k]||UNK;return`<div class="row"><div class="t">${esc(c[1])}<div class="mut">${c[3]==="HS"&&+cfg.minhs>0&&v.q<+cfg.minhs?"chưa đủ "+cfg.minhs+" HS – không trừ":"= "+v.q*v.p+"đ"}</div></div><input type="number" min="1" value="${v.q}" data-i="${i}" data-f="q" title="Số lượng"><input type="number" min="0" value="${v.p}" data-i="${i}" data-f="p" title="Điểm/đơn vị"><button class="b s" data-x="${i}">✕</button></div>`}).join("");
 const s=sig();if(conf.sig!==s){conf.f=conf.c=0;conf.sig=s}
 const T=t=>t?"✔ đã xác nhận lúc "+new Date(t).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}):"Chưa xác nhận";$("s1").textContent=T(conf.f);$("s2").textContent=T(conf.c);
 $("save").disabled=!(conf.f&&conf.c&&basicOK())}
@@ -152,7 +197,7 @@ function edit(id){const r=recs.find(x=>x.id===id);if(!r)return;editId=id;$("fd")
 let delArm=null;
 function showLog(){const c=$("lcl").value,w=+$("lwk").value||0;const l=recs.filter(r=>(!c||r.cls===c)&&(!w||wk(r.date)==w)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
 $("ll").innerHTML=l.length?l.map(r=>{const d=dedOf(r),h=htOf(r.ht),n=nnOf(d);return`<div class="card"><b>${esc(r.cls)}</b> · ${r.date} · ${r.ca} · Tuần ${wk(r.date)}<div class="mut">Cờ đỏ: ${esc(r.flag)} · Lớp xác nhận: ${esc(r.mon)}</div>
-<div>Học tập: ${f1(h)} · Nề nếp: ${f1(n)} (−${d}đ) · <b>TBQ ${f1(tbq(h,n))}</b></div>${r.vio.map(v=>`<div class="mut">• ${esc(V[v.k][1])}: ${v.q}×${v.p}đ</div>`).join("")}${r.note?`<div class="mut">Ghi chú: ${esc(r.note)}</div>`:""}
+<div>Học tập: ${f1(h)} · Nề nếp: ${f1(n)} (−${d}đ) · <b>TBQ ${f1(tbq(h,n))}</b></div>${r.vio.map(v=>`<div class="mut">• ${esc((V[v.k]||UNK)[1])}: ${v.q}×${v.p}đ</div>`).join("")}${r.note?`<div class="mut">Ghi chú: ${esc(r.note)}</div>`:""}
 <div class="g2" style="margin-top:6px"><button class="b s" data-e="${r.id}">Sửa</button><button class="b s" data-d="${r.id}">${delArm===r.id?"Bấm lần nữa để XÓA":"Xóa"}</button></div></div>`}).join(""):'<div class="card mut">Chưa có dữ liệu.</div>'}
 // ---- xếp hạng
 function pickVal(){const k=$("rkind").value,ps=periods(k);$("rvl").textContent={w:"Tuần",m:"Tháng",s:"Học kỳ",y:"Năm học"}[k];
@@ -164,7 +209,7 @@ $("rt").innerHTML=l.length?`<table><tr><th>Hạng</th><th>Lớp</th><th>Học t�
 function buildWB(){const wb=[],A=(n,rows)=>wb.push([n,rows]);
 const so=[...recs].sort((a,b)=>a.date>b.date?1:-1);
 A("Nhật ký trực ban",[["Ngày","Tuần","Tháng","Ca","Lớp","Cờ đỏ trực ban","Lớp của cờ đỏ","Đại diện lớp xác nhận","Cờ đỏ xác nhận (PIN) lúc","Lớp xác nhận (PIN) lúc","Mã nội dung","T","K","Đ","Y","Không ký","Điểm học tập","Tổng điểm trừ","Điểm nề nếp","TBQ","Ghi chú","Thời điểm nhập"],...so.map(r=>{const d=dedOf(r),h=htOf(r.ht),n=nnOf(d);return[r.date,wk(r.date),mon(r.date),r.ca,r.cls,r.flag,r.flc||"",r.mon,r.cf?new Date(r.cf).toLocaleString("vi-VN"):"",r.cc?new Date(r.cc).toLocaleString("vi-VN"):"",r.hash||"",...r.ht,h==null?"":+h.toFixed(2),d,+n.toFixed(2),+tbq(h,n).toFixed(2),r.note||"",r.ts]})]);
-A("Chi tiết lỗi",[["Ngày","Tuần","Lớp","Nhóm","Lỗi vi phạm","Số lượng","Điểm/đơn vị","Điểm trừ","Cờ đỏ","Đại diện lớp xác nhận"],...so.flatMap(r=>r.vio.map(v=>{const c=V[v.k];return[r.date,wk(r.date),r.cls,c[0],c[1]+" ("+c[3]+")",v.q,v.p,v.q*v.p,r.flag,r.mon]}))]);
+A("Chi tiết lỗi",[["Ngày","Tuần","Lớp","Nhóm","Lỗi vi phạm","Số lượng","Điểm/đơn vị","Điểm trừ","Cờ đỏ","Đại diện lớp xác nhận"],...so.flatMap(r=>r.vio.map(v=>{const c=V[v.k]||UNK;return[r.date,wk(r.date),r.cls,c[0],c[1]+" ("+c[3]+")",v.q,v.p,v.q*v.p,r.flag,r.mon]}))]);
 const lg=(name,kind,lab)=>{const rows=[["Kỳ","Hạng","Lớp","Điểm học tập","Điểm nề nếp","TBQ","Xếp loại"]];periods(kind).forEach(p=>{rank(recs.filter(r=>inP(r,kind,p)),"").forEach(x=>rows.push([lab(p),x.rk,x.c,x.ht==null?"":+x.ht.toFixed(2),+x.nn.toFixed(2),+x.tbq.toFixed(2),xl(x.tbq)]))});if(kind==="y")rank(recs,"").forEach(x=>rows.push(["Cả năm 2026–2027",x.rk,x.c,x.ht==null?"":+x.ht.toFixed(2),+x.nn.toFixed(2),+x.tbq.toFixed(2),xl(x.tbq)]));A(name,rows)};
 lg("Xếp hạng tuần","w",p=>"Tuần "+p);lg("Xếp hạng tháng","m",p=>"Tháng "+p);lg("Xếp hạng học kỳ","s",p=>"HK"+p);
 const ry=[["Kỳ","Hạng","Lớp","Điểm học tập","Điểm nề nếp","TBQ","Xếp loại"]];rank(recs,"").forEach(x=>ry.push(["Cả năm 2026–2027",x.rk,x.c,x.ht==null?"":+x.ht.toFixed(2),+x.nn.toFixed(2),+x.tbq.toFixed(2),xl(x.tbq)]));A("Xếp hạng năm học",ry);return wb}
@@ -210,6 +255,7 @@ function init(){load();fill();$("fd").value=new Date(Date.now()-new Date().getTi
 $("cw1").value=cfg.w1;$("cs2").value=cfg.s2;$("cba").value=cfg.base;$("cdi").value=cfg.div;$("cmh").value=cfg.minhs;$("ccl").value=cfg.cls;
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
 $("in").addEventListener("input",e=>{const t=e.target;if(t.dataset.f){draft[+t.dataset.i][t.dataset.f]=Math.max(0,+t.value||0)}upd()});$("in").addEventListener("change",upd);
+$("vm").onchange=loadVM;$("vmsv").onclick=()=>vmSave(false);$("vmad").onclick=()=>vmSave(true);
 $("vadd").onclick=()=>{const k=+$("vsel").value;draft.push({k,q:1,p:V[k][2]});upd()};
 $("vl").addEventListener("click",e=>{const x=e.target.dataset.x;if(x!=null){draft.splice(+x,1);upd()}});
 $("save").onclick=save;$("cancel").onclick=reset;
@@ -224,13 +270,13 @@ $("b1").onclick=()=>cfm("f");$("b2").onclick=()=>cfm("c");
 $("bk").onclick=()=>dl("sao_luu_co_do.json",new Blob([JSON.stringify({cfg,recs})],{type:"application/json"}),"bmsg");
 $("mg").onclick=async()=>{if(cfg.adm&&!await admOK($("cad").value)){msg("bmsg","Nhập PIN quản trị hiện tại (mục Cài đặt, ô trên) để gộp.");return}rmode="merge";$("rf").click()};
 $("rs").onclick=async()=>{rmode="restore";if(cfg.adm&&!await admOK($("cad").value)){msg("bmsg","Nhập PIN quản trị hiện tại (mục Cài đặt, ô trên) để khôi phục.");return}$("rf").click()};
-$("rf").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const j=JSON.parse(r.result);if(!Array.isArray(j.recs))throw 0;const okR=x=>x&&x.id&&x.cls&&x.date&&Array.isArray(x.ht)&&x.ht.length===5&&Array.isArray(x.vio)&&x.vio.every(v=>V[v.k]);
+$("rf").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const j=JSON.parse(r.result);if(!Array.isArray(j.recs))throw 0;const okR=x=>x&&x.id&&x.cls&&x.date&&Array.isArray(x.ht)&&x.ht.length===5&&Array.isArray(x.vio)&&x.vio.every(v=>Number.isInteger(v.k)&&v.k>=0);
 if(rmode==="merge"){let n=0;for(const x of j.recs.filter(okR)){const i=recs.findIndex(y=>y.id===x.id);if(i<0||(recs[i].ts||"")<(x.ts||"")){await enq({t:"rec",r:{...x,uid:x.uid||UID||""}});n++}}
 const jp=j.cfg||{};for(const[kind,m,have]of[["c",jp.pins||{},cfg.pins],["f",jp.fpins||{},cfg.fpins]])for(const k in m)if(!have[k]){have[k]=m[k];await enq({t:"pin",kind,key:k,h:m[k]})}
 persist();msg("bmsg","✔ Đã gộp "+n+" bản ghi mới"+(OB.length?"; đang chờ đồng bộ "+OB.length+" mục.":".")+" Bỏ qua "+(j.recs.length-n)+" bản ghi trùng hoặc không hợp lệ.");return}
 const jc=j.cfg||{},keep={pins:{...(jc.pins||{}),...cfg.pins},fpins:{...(jc.fpins||{}),...cfg.fpins}};cfg={...DEF,...jc,...keep};if(DB){if(!await putCfg("bmsg"))return;for(const x of j.recs){if(!await putRec(x,"bmsg"))return}}recs=j.recs;persist();fill();upd();msg("bmsg","✔ Đã khôi phục "+recs.length+" bản ghi.")}catch(x){msg("bmsg","File không hợp lệ.")}};r.readAsText(f)};
 if(window.addEventListener){addEventListener("online",()=>{flush();updMode()});addEventListener("offline",updMode);setInterval(()=>{flush();updMode()},20000)}
-upd();updMode();startDB()}
+upd();updMode();startDB();shFlush()}
 if(typeof window!=="undefined"&&!window.__TEST)init();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
