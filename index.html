@@ -27,7 +27,7 @@ button.b.s{background:var(--ac);color:var(--tx);border:1px solid var(--bd)}butto
 .low{color:var(--pri);font-weight:700}.mut{color:var(--mut);font-size:12px}
 </style></head><body>
 <header><b>🚩 Sổ trực ban điện tử – Cờ đỏ</b><small>Liên đội THCS Phú Quý · Năm học 2026–2027</small><small id="mode"></small></header>
-<nav id="nav"><button data-t="in" class="on">Nhập sổ</button><button data-t="log">Nhật ký</button><button data-t="rk">Xếp hạng</button><button data-t="cf">Cài đặt</button></nav>
+<nav id="nav"><button data-t="in" class="on">Nhập sổ</button><button data-t="hw">Học tập</button><button data-t="log">Nhật ký</button><button data-t="rk">Xếp hạng</button><button data-t="cf">Cài đặt</button></nav>
 <main>
 <section id="in">
 <div class="card"><h3>Thông tin buổi trực</h3>
@@ -35,20 +35,32 @@ button.b.s{background:var(--ac);color:var(--tx);border:1px solid var(--bd)}butto
 <div class="g2"><div><label>Lớp</label><select id="fcl"></select></div><div><label id="wl">Tuần</label><input id="fw" disabled></div></div>
 <label>Cờ đỏ trực ban (họ tên)</label><input id="ffl" placeholder="Họ tên cờ đỏ"><label>Lớp của cờ đỏ (phải khác lớp được chấm)</label><select id="ffc"></select>
 <label>Đại diện lớp xác nhận (lớp trưởng/lớp phó)</label><input id="fmo" placeholder="Họ tên đại diện lớp"></div>
-<div class="card"><h3>Học tập (số tiết trong buổi/ngày)</h3>
-<div class="g5"><div><label>Tốt +10</label><input type="number" min="0" id="ht0" value="0"></div><div><label>Khá −10</label><input type="number" min="0" id="ht1" value="0"></div><div><label>Đạt −30</label><input type="number" min="0" id="ht2" value="0"></div><div><label>Yếu −50</label><input type="number" min="0" id="ht3" value="0"></div><div><label>Không ký</label><input type="number" min="0" id="ht4" value="0"></div></div>
+<div hidden><div class="g5"><div><label>Tốt +10</label><input type="number" min="0" id="ht0" value="0"></div><div><label>Khá −10</label><input type="number" min="0" id="ht1" value="0"></div><div><label>Đạt −30</label><input type="number" min="0" id="ht2" value="0"></div><div><label>Yếu −50</label><input type="number" min="0" id="ht3" value="0"></div><div><label>Không ký</label><input type="number" min="0" id="ht4" value="0"></div></div>
 <div class="mut" id="htr"></div></div>
 <div class="card"><h3>Lỗi nề nếp</h3>
 <div style="display:flex;gap:6px"><select id="vsel"></select><button class="b s" id="vadd" style="white-space:nowrap">+ Thêm</button></div>
 <div id="vl"></div><label>Ghi chú (tên HS vi phạm, chi tiết…)</label><textarea id="fnote" rows="2"></textarea></div>
 <div class="card"><h3>Kết quả tạm tính</h3>
 <div class="g2"><div>Điểm trừ nề nếp:<div class="big" id="sd">0</div></div><div>Điểm nề nếp: <div class="big" id="sn">–</div></div></div>
-<div class="g2"><div>Điểm học tập: <div class="big" id="sh">–</div></div><div>TBQ buổi: <div class="big" id="st">–</div></div></div></div>
+<div class="g2" hidden><div>Điểm học tập: <div class="big" id="sh">–</div></div><div>TBQ buổi: <div class="big" id="st">–</div></div></div></div>
 <div class="card"><h3>Xác nhận hai bên – mỗi bên một PIN riêng</h3>
 <div class="mut">Cờ đỏ chốt danh sách lỗi → đưa máy cho đại diện lớp xem → lớp nhập PIN của lớp. Sửa bất kỳ nội dung nào sau khi xác nhận sẽ hủy cả hai xác nhận. Lần đầu dùng: nhập PIN (4–8 số) hai lần để tạo.</div>
 <div class="card" style="margin:8px 0"><b>① Cờ đỏ trực ban</b><input type="password" inputmode="numeric" maxlength="8" id="p1" placeholder="PIN của cờ đỏ" autocomplete="off"><button class="b s" id="b1" style="width:100%;margin-top:6px">Cờ đỏ xác nhận</button><div class="mut" id="s1"></div></div>
 <div class="card" style="margin:8px 0"><b>② Đại diện lớp được chấm</b><input type="password" inputmode="numeric" maxlength="8" id="p2" placeholder="PIN của lớp" autocomplete="off"><button class="b s" id="b2" style="width:100%;margin-top:6px">Lớp xác nhận</button><div class="mut" id="s2"></div></div><div id="pmsg"></div>
 <button class="b" id="save" disabled style="width:100%">Lưu & trừ điểm</button><button class="b s" id="cancel" style="width:100%;margin-top:6px;display:none">Hủy sửa</button><div id="msg"></div></div>
+</section>
+<section id="hw" hidden>
+<div class="card"><h3>Học tập – nhập cuối tuần (cần PIN giáo viên)</h3>
+<div class="mut">Nhập tổng số tiết cả tuần của từng lớp. Cần PIN của giáo viên phụ trách để lưu. Nhập lại cùng lớp, cùng tuần sẽ cập nhật bản cũ, không bị trùng.</div>
+<div class="g2"><div><label>Một ngày trong tuần cần nhập</label><input type="date" id="hd"></div><div><label>Tuần</label><input id="hwk" disabled></div></div>
+<label>Lớp</label><select id="hcl"></select>
+<div class="g5"><div><label>Tốt +10</label><input type="number" min="0" id="hw0" value="0"></div><div><label>Khá −10</label><input type="number" min="0" id="hw1" value="0"></div><div><label>Đạt −30</label><input type="number" min="0" id="hw2" value="0"></div><div><label>Yếu −50</label><input type="number" min="0" id="hw3" value="0"></div><div><label>Không ký</label><input type="number" min="0" id="hw4" value="0"></div></div>
+<div class="mut" id="hsum"></div>
+<label>Người nhập (họ tên, không bắt buộc)</label><input id="hnm" placeholder="Họ tên người nhập">
+<label>Ghi chú</label><textarea id="hnote" rows="2"></textarea>
+<label>PIN giáo viên phụ trách</label><input type="password" inputmode="numeric" maxlength="8" id="htp" placeholder="PIN giáo viên" autocomplete="off">
+<button class="b" id="hsave" style="width:100%;margin-top:8px">Lưu học tập tuần</button><div id="hmsg"></div></div>
+<div class="card"><h3 id="hlt">Tình hình nhập học tập trong tuần</h3><div id="hlist"></div></div>
 </section>
 <section id="log" hidden><div class="card"><label>PIN quản trị (để xóa bản ghi)</label><input type="password" id="ladm" inputmode="numeric"><div id="lmsg"></div></div><div class="card"><div class="g2"><div><label>Lớp</label><select id="lcl"></select></div><div><label>Tuần (0 = tất cả)</label><input type="number" id="lwk" value="0" min="0"></div></div></div><div id="ll"></div></section>
 <section id="rk" hidden><div class="card"><div class="g2"><div><label>Xếp hạng theo</label><select id="rkind"><option value="w">Tuần</option><option value="m">Tháng</option><option value="s">Học kỳ</option><option value="y">Cả năm học</option></select></div><div><label id="rvl">Tuần</label><span id="rvw"></span></div></div>
@@ -61,6 +73,11 @@ button.b.s{background:var(--ac);color:var(--tx);border:1px solid var(--bd)}butto
 <label>Chỉ trừ lỗi tính theo HS khi số HS vi phạm ≥ (0 = luôn trừ)</label><input type="number" id="cmh" min="0">
 <label>Danh sách lớp (cách nhau dấu phẩy)</label><input id="ccl">
 <label>PIN quản trị hiện tại (cần để lưu, khôi phục, đặt lại PIN)</label><input type="password" id="cad" inputmode="numeric"><label>PIN quản trị mới (lần đầu bắt buộc đặt; sau này bỏ trống nếu không đổi)</label><input type="password" id="cnw" inputmode="numeric"><label>Đặt lại PIN khi bị quên</label><select id="rpt"></select><button class="b s" id="rpb" style="width:100%;margin-top:6px">Đặt lại PIN đã chọn</button><button class="b" id="csv" style="width:100%;margin-top:10px">Lưu cài đặt</button><div id="cmsg"></div></div>
+<div class="card"><h3>PIN giáo viên phụ trách học tập</h3>
+<label>PIN mới (4–8 số)</label><input type="password" inputmode="numeric" maxlength="8" id="tp1" autocomplete="off">
+<label>Nhập lại PIN mới</label><input type="password" inputmode="numeric" maxlength="8" id="tp2" autocomplete="off">
+<button class="b s" id="tpsv" style="width:100%;margin-top:8px">Đặt / đổi PIN giáo viên</button>
+<p class="mut"><span id="tpst"></span> Cần nhập đúng PIN quản trị ở ô "PIN quản trị hiện tại" phía trên. Giáo viên phụ trách dùng PIN này để lưu học tập cuối tuần. Quên PIN thì quản trị đặt lại tại đây.</p><div id="tmsg"></div></div>
 <div class="card"><h3>Danh mục lỗi nề nếp</h3><label>Chọn lỗi để sửa hoặc ẩn</label><select id="vm"></select>
 <label>Nhóm</label><input id="vmg" list="vmgl" autocomplete="off"><datalist id="vmgl"></datalist>
 <label>Nội dung lỗi</label><input id="vmn" autocomplete="off">
@@ -94,7 +111,7 @@ const VB=[["Sĩ số","Vắng học có phép",1,"HS"],["Sĩ số","Vắng học
 ["Sinh hoạt","Đọc '5 điều Bác Hồ dạy' không nghiêm túc (HS)",10,"HS"],["Sinh hoạt","Đọc '5 điều Bác Hồ dạy' không nghiêm túc (lớp)",50,"lớp"],["Sinh hoạt","Chào cờ, hoạt động không nghiêm túc (lớp)",100,"lớp"],["Sinh hoạt","Chào cờ, hoạt động không nghiêm túc (HS)",10,"HS"],["Sinh hoạt","Không mang ghế vào sau chào cờ (lớp)",100,"lớp"],["Sinh hoạt","Không mang ghế vào (theo ghế)",10,"ghế"],["Sinh hoạt","Không hát / hát Quốc ca, Đội ca không nghiêm túc (lớp)",100,"lớp"],["Sinh hoạt","Không hát / hát không nghiêm túc (HS)",10,"HS"],["Sinh hoạt","Không sinh hoạt 15' đầu giờ / gây ồn (lớp)",30,"lớp"],["Sinh hoạt","Không sinh hoạt 15' đầu giờ / gây ồn (HS)",5,"HS"],["Sinh hoạt","Cờ đỏ kiểm tra không báo cáo kết quả cho BCH",30,"lần"],["Sinh hoạt","Cờ đỏ báo cáo không trung thực",50,"lần"],
 ["Nội quy","Đội viên vắng sinh hoạt Đội / không tham gia phong trào",30,"ĐV"],["Nội quy","Đội viên vắng sinh hoạt Chi đội mẫu",50,"ĐV"],["Nội quy","Ngồi/leo trèo lan can, tường, hàng rào",50,"HS"],["Nội quy","Xếp hàng chậm, lộn xộn (chào cờ, các buổi lễ)",50,"lớp"],["Nội quy","Không tham gia tập TD giữa giờ, múa sân trường",10,"HS"],["Nội quy","Chơi (đá bóng, đánh bóng…) không đúng quy định",50,"HS"],["Nội quy","Nói tục, chửi thề",50,"HS"],["Nội quy","Điều khiển xe chạy trong sân trường",50,"HS"],["Nội quy","Để xe không đúng nơi quy định",10,"HS"],["Nội quy","Đi xe không đội mũ bảo hiểm / vi phạm ATGT (≥100)",100,"lần"],["Nội quy","Phá hoại thiết bị điện, lớp học, tài sản (≥200)",200,"lần"],["Nội quy","Gây gổ, đánh nhau (≥200)",200,"lần"],["Nội quy","Dùng điện thoại trong giờ học/hoạt động",100,"HS"]];
 const V=VB.map(x=>x.slice()),UNK=["Khác","(lỗi chưa tải về máy)",0,"lần"];
-const DEF={w1:"2026-09-07",s2:"2027-01-18",base:250,div:25,minhs:0,cls:"6A1,6A2,6A3,6A4,7A1,7A2,7A3,7A4,8A1,8A2,8A3,9A1,9A2,9A3,9A4",pins:{},fpins:{},adm:"",vo:{},vx:[],vh:[]};
+const DEF={w1:"2026-09-07",s2:"2027-01-18",base:250,div:25,minhs:0,cls:"6A1,6A2,6A3,6A4,7A1,7A2,7A3,7A4,8A1,8A2,8A3,9A1,9A2,9A3,9A4",pins:{},fpins:{},adm:"",vo:{},vx:[],vh:[],tpin:""};
 let cfg={...DEF},recs=[],draft=[],editId=null,conf={f:0,c:0,sig:""};
 const $=i=>document.getElementById(i),KEY="cdtb_v1";
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j){cfg={...DEF,...j.cfg};recs=j.recs||[];OB=j.out||[];SYN=!!j.syn}}catch(e){}}
@@ -115,7 +132,7 @@ window.addEventListener("online",shFlush);
 $("shall").addEventListener("click",async()=>{if(!window.SHEET_URL){msg("bmsg","Chưa dán SHEET_URL trong firebase-config.js.");return}
 msg("bmsg","Đang gửi…");try{const j=await shPost({op:"replace",rows:recs.map(shRow)});msg("bmsg",j&&j.ok?"✔ Đã ghi "+j.n+" dòng sang Google Sheet.":"Không ghi được: "+((j&&j.error)||"lỗi"))}catch(e){msg("bmsg","Không kết nối được Google Sheet (kiểm tra SHEET_URL và quyền truy cập).")}});
 function persist(){try{localStorage.setItem(KEY,JSON.stringify({cfg,recs,out:OB,syn:SYN}))}catch(e){}}
-const CFGK=["w1","s2","base","div","minhs","cls","adm","vo","vx","vh"],pick=()=>Object.fromEntries(CFGK.map(k=>[k,cfg[k]]));
+const CFGK=["w1","s2","base","div","minhs","cls","adm","vo","vx","vh","tpin"],pick=()=>Object.fromEntries(CFGK.map(k=>[k,cfg[k]]));
 const T=p=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j({code:"offline"}),8000))]);
 function failMsg(id,e){msg(id,e&&(e.code==="offline"||e.code==="unavailable")?"Đang mất mạng hoặc chưa kết nối – chức năng này cần có mạng.":"Không ghi được lên dữ liệu dùng chung ("+(e&&e.code||"lỗi")+"). Cần đăng nhập claude.ai và được cấp quyền nhập (Contributor).")}
 const need=id=>{if(LOCALONLY)return true;failMsg(id,{code:"offline"});return false};
@@ -128,14 +145,14 @@ async function enq(o){if(!LOCALONLY)OB.push(o);if(o.t==="rec"){const i=recs.find
 function mergeRecs(a){OB.forEach(o=>{if(o.t==="rec"){const i=a.findIndex(x=>x.id===o.r.id);if(i>=0)a[i]=o.r;else a.push(o.r)}else if(o.t==="del")a=a.filter(x=>x.id!==o.id)});return a}
 function updMode(){const el=$("mode");if(LOCALONLY){el.textContent=OFFFILE?"📁 Bản ngoại tuyến – dữ liệu lưu trên máy này; có mạng thì tải gói và gộp vào bản dùng chung":"○ Chế độ cục bộ (tài khoản chưa có quyền dùng chung)";return}
 let t=DB?"● Dùng chung":"○ Đang kết nối…";if(typeof navigator!=="undefined"&&navigator.onLine===false)t+=" · 📴 mất mạng";if(OB.length)t+=" · ⏳ "+OB.length+" chờ đồng bộ";if(window.SHEET_URL&&SQ.length)t+=" · 📄 "+SQ.length+" chờ gửi Sheet";if(PERM)t+=" · ⚠ chưa có quyền ghi";el.textContent=t}
-function afterSync(){if(!$("log").hidden)showLog();if(!$("rk").hidden)pickVal()}
+function afterSync(){if(!$("hw").hidden)hwList();if(!$("log").hidden)showLog();if(!$("rk").hidden)pickVal()}
 async function startDB(){let d=null;if(typeof claude==="undefined"){LOCALONLY=true;OFFFILE=true;OB=[];updMode();return}try{d=await Promise.race([claude.use("db"),new Promise(r=>setTimeout(()=>r(undefined),12000))])}catch(e){d=null}
 if(d===undefined){updMode();setTimeout(startDB,15000);return}
 if(!d){LOCALONLY=true;OB=[];updMode();return}
 if(DB)return;DB=d;if(!SYN){cfg.adm="";cfg.pins={};cfg.fpins={}}updMode();
 try{const u=await claude.use("user");UID=u&&u.id?await u.id():null}catch(e){}
 DB.collection("records").onSnapshot(s=>{SYN=true;recs=mergeRecs(s.docs.map(x=>x.data()));persist();afterSync()},e=>{$("mode").textContent="⚠ Lỗi đồng bộ: "+(e&&e.code||"")});
-DB.doc("meta/cfg").onSnapshot(s=>{if(s.exists){const o=cfg.cls,ov=JSON.stringify([cfg.vo,cfg.vx,cfg.vh]);cfg={...cfg,...s.data()};persist();if(cfg.cls!==o)fill();else if(JSON.stringify([cfg.vo,cfg.vx,cfg.vh])!==ov){applyV();fillV()}afterSync()}},()=>{});
+DB.doc("meta/cfg").onSnapshot(s=>{if(s.exists){const o=cfg.cls,ov=JSON.stringify([cfg.vo,cfg.vx,cfg.vh,cfg.tpin]);cfg={...cfg,...s.data()};persist();if(cfg.cls!==o)fill();else if(JSON.stringify([cfg.vo,cfg.vx,cfg.vh,cfg.tpin])!==ov){applyV();fillV()}afterSync()}},()=>{});
 DB.collection("pins").onSnapshot(s=>{const a={},b={};s.docs.forEach(x=>{const v=x.data();(v.kind==="c"?a:b)[v.key]=v.h});OB.forEach(o=>{if(o.t==="pin")(o.kind==="c"?a:b)[o.key]=o.h});cfg.pins=a;cfg.fpins=b;persist()},()=>{});
 flush()}
 const classes=()=>cfg.cls.split(",").map(s=>s.trim()).filter(Boolean);
@@ -161,7 +178,8 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 const vEnt=o=>[o.g,o.n,+o.p,o.u];
 function applyV(){V.length=0;VB.forEach((x,i)=>{const o=(cfg.vo||{})[i];V.push(o&&o.n?vEnt(o):x.slice())});(cfg.vx||[]).forEach(o=>V.push(vEnt(o)))}
 const vHid=i=>(cfg.vh||[]).includes(i);
-function fillV(){const el=$("vsel");if(!el)return;el.innerHTML=V.map((v,i)=>vHid(i)?"":`<option value="${i}">${esc(v[0])} – ${esc(v[1])} (${v[2]}đ/${esc(v[3])})</option>`).join("");renderVM()}
+function tpStat(){const e=$("tpst");if(e)e.textContent=cfg.tpin?"Hiện đã có PIN giáo viên.":"Hiện CHƯA có PIN giáo viên – chưa ai lưu được học tập."}
+function fillV(){tpStat();const el=$("vsel");if(!el)return;el.innerHTML=V.map((v,i)=>vHid(i)?"":`<option value="${i}">${esc(v[0])} – ${esc(v[1])} (${v[2]}đ/${esc(v[3])})</option>`).join("");renderVM()}
 function renderVM(){const el=$("vm");if(!el)return;const cur=el.value;
 el.innerHTML='<option value="-1">➕ (nhập lỗi mới ở các ô bên dưới)</option>'+V.map((v,i)=>`<option value="${i}">${vHid(i)?"[ẩn] ":""}${i>=VB.length?"[mới] ":""}${esc(v[0])} – ${esc(v[1])} (${v[2]}đ/${esc(v[3])})</option>`).join("");
 if(cur&&[...el.options].some(o=>o.value===cur))el.value=cur;
@@ -180,7 +198,7 @@ if(i<VB.length)cfg.vo={...cfg.vo,[i]:e};else cfg.vx=cfg.vx.map((x,j)=>j===i-VB.l
 const hid=new Set(cfg.vh||[]);if($("vmh").checked)hid.delete(i);else hid.add(i);cfg.vh=[...hid].sort((a,b)=>a-b);
 applyV();if(!await putCfg("vmsg")){cfg={...cfg,...keep};applyV();return}
 fillV();$("vm").value=String(i);loadVM();upd();msg("vmsg",add?"✔ Đã thêm lỗi mới.":"✔ Đã lưu sửa.")}
-function fill(){applyV();const o=classes().map(c=>`<option>${esc(c)}</option>`).join("");$("fcl").innerHTML=o;$("ffc").innerHTML=o;$("rpt").innerHTML=classes().map(c=>`<option value="c:${esc(c)}">PIN lớp ${esc(c)}</option>`).join("")+'<option value="f">Tất cả PIN cờ đỏ</option>';$("lcl").innerHTML="<option value=''>Tất cả</option>"+o;
+function fill(){applyV();const o=classes().map(c=>`<option>${esc(c)}</option>`).join("");$("fcl").innerHTML=o;$("hcl").innerHTML=o;$("ffc").innerHTML=o;$("rpt").innerHTML=classes().map(c=>`<option value="c:${esc(c)}">PIN lớp ${esc(c)}</option>`).join("")+'<option value="f">Tất cả PIN cờ đỏ</option>';$("lcl").innerHTML="<option value=''>Tất cả</option>"+o;
 fillV()}
 function upd(){const d=$("fd").value;$("fw").value=d?("Tuần "+wk(d)):"";const h=[0,1,2,3,4].map(i=>Math.max(0,+$("ht"+i).value||0));
 const dd=dedOf({vio:draft}),n=nnOf(dd),hh=htOf(h);$("sd").textContent=dd;$("sn").textContent=f1(n);$("sh").textContent=f1(hh);$("st").textContent=f1(tbq(hh,n)).replace(/^/,"");
@@ -192,11 +210,47 @@ $("save").disabled=!(conf.f&&conf.c&&basicOK())}
 function reset(){draft=[];editId=null;[0,1,2,3,4].forEach(i=>$("ht"+i).value=0);$("fnote").value="";conf={f:0,c:0,sig:""};pend=null;$("p1").value=$("p2").value="";$("fmo").value="";$("save").textContent="Lưu & trừ điểm";$("cancel").style.display="none";upd()}
 async function save(){if($("save").disabled)return;const hs=(await sha(sig())).slice(0,12);const r={id:editId||("r"+Date.now()),flc:$("ffc").value,cf:conf.f,cc:conf.c,hash:hs,date:$("fd").value,ca:$("fca").value,cls:$("fcl").value,flag:$("ffl").value.trim(),mon:$("fmo").value.trim(),ht:[0,1,2,3,4].map(i=>Math.max(0,+$("ht"+i).value||0)),vio:draft.map(v=>({...v})),note:$("fnote").value.trim(),ts:new Date().toISOString()};
 r.uid=UID||"";await enq({t:"rec",r});const n=dedOf(r);reset();msg("msg","✔ Đã lưu lớp "+r.cls+" – "+r.date+". Điểm trừ nề nếp: "+n+"đ."+(OB.length?" Đang chờ đồng bộ – sẽ tự gửi khi có mạng.":""))}
-function edit(id){const r=recs.find(x=>x.id===id);if(!r)return;editId=id;$("fd").value=r.date;$("fca").value=r.ca;$("fcl").value=r.cls;$("ffl").value=r.flag;$("fmo").value=r.mon;r.ht.forEach((v,i)=>$("ht"+i).value=v);draft=r.vio.map(v=>({...v}));$("fnote").value=r.note||"";conf={f:0,c:0,sig:""};pend=null;$("p1").value=$("p2").value="";$("ffc").value=r.flc||$("ffc").value;$("save").textContent="Cập nhật (cần xác nhận lại)";$("cancel").style.display="block";tab("in");upd();scrollTo(0,0)}
+function edit(id){const r=recs.find(x=>x.id===id);if(!r)return;if(r.loai==="ht"){$("hd").value=r.date;$("hcl").value=r.cls;tab("hw");hwLoad();scrollTo(0,0);return}editId=id;$("fd").value=r.date;$("fca").value=r.ca;$("fcl").value=r.cls;$("ffl").value=r.flag;$("fmo").value=r.mon;r.ht.forEach((v,i)=>$("ht"+i).value=v);draft=r.vio.map(v=>({...v}));$("fnote").value=r.note||"";conf={f:0,c:0,sig:""};pend=null;$("p1").value=$("p2").value="";$("ffc").value=r.flc||$("ffc").value;$("save").textContent="Cập nhật (cần xác nhận lại)";$("cancel").style.display="block";tab("in");upd();scrollTo(0,0)}
+// ---- PIN giáo viên phụ trách (đặt trong Cài đặt)
+async function tpSave(){const a=$("tp1").value,b=$("tp2").value;
+if(!cfg.adm){msg("tmsg","Hãy đặt PIN quản trị trong mục Cài đặt phía trên trước.");return}
+if(!await admOK($("cad").value)){msg("tmsg","Cần nhập đúng PIN quản trị hiện tại (ô \"PIN quản trị hiện tại\" ở mục Cài đặt phía trên).");return}
+if(!/^\d{4,8}$/.test(a)){msg("tmsg","PIN gồm 4–8 chữ số.");return}
+if(a!==b){msg("tmsg","Hai lần nhập PIN không khớp.");return}
+const old=cfg.tpin;cfg.tpin=await sha("t|"+a);
+if(!await putCfg("tmsg")){cfg.tpin=old;return}
+$("tp1").value=$("tp2").value="";tpStat();msg("tmsg","✔ Đã đặt PIN giáo viên phụ trách.")}
+// ---- học tập cuối tuần (cần PIN giáo viên)
+const lcDate=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function wkStart(d){const n=wk(d);return n<1?"":lcDate(new Date(D(cfg.w1).getTime()+(n-1)*7*864e5))}
+const hid=(c,ws)=>"h-"+String(c).replace(/[^A-Za-z0-9_-]/g,"_")+"-"+ws;
+function hwCur(){const d=$("hd").value;if(!d)return null;const ws=wkStart(d);return ws?{ws,id:hid($("hcl").value,ws)}:null}
+function hwSum(){const h=[0,1,2,3,4].map(i=>Math.max(0,+$("hw"+i).value||0)),n=h.reduce((a,b)=>a+b,0);$("hsum").textContent=n?"Tổng "+n+" tiết · Điểm học tập tuần: "+f1(htOf(h)):"";return h}
+function hwLoad(){const d=$("hd").value;$("hwk").value=d?"Tuần "+wk(d):"";const c=hwCur(),r=c&&recs.find(x=>x.id===c.id);
+[0,1,2,3,4].forEach(i=>$("hw"+i).value=r?r.ht[i]:0);if(r)$("hnm").value=r.nhap||"";$("hnote").value=r?(r.note||""):"";
+$("hsave").textContent=r?"Cập nhật học tập tuần":"Lưu học tập tuần";hwSum();hwList()}
+function hwList(){const c=hwCur();if(!c){$("hlist").innerHTML='<div class="mut">Chọn ngày thuộc một tuần từ tuần 1 trở đi.</div>';return}
+const n=wk($("hd").value),cl=classes();let k=0;
+const rows=cl.map(x=>{const r=recs.find(y=>y.id===hid(x,c.ws));if(r)k++;
+return`<div class="row"><div class="t"><b>${esc(x)}</b><div class="mut">${r?`Tốt ${r.ht[0]} · Khá ${r.ht[1]} · Đạt ${r.ht[2]} · Yếu ${r.ht[3]} · Không ký ${r.ht[4]} → <b>${f1(htOf(r.ht))}</b>`:"chưa nhập"}</div></div><button class="b s" data-c="${esc(x)}">${r?"Sửa":"Nhập"}</button></div>`}).join("");
+$("hlt").textContent="Tuần "+n+": đã nhập "+k+"/"+cl.length+" lớp";$("hlist").innerHTML=rows}
+let htries=0,hlock=0;
+async function hwPinOK(){if(Date.now()<hlock){msg("hmsg","Nhập sai nhiều lần. Chờ "+Math.ceil((hlock-Date.now())/1000)+" giây rồi thử lại.");return false}
+if(!cfg.tpin){msg("hmsg","Chưa có PIN giáo viên phụ trách. Nhờ quản trị đặt trong Cài đặt (nếu đã đặt, hãy mở app khi có mạng để tải về máy này).");return false}
+const p=$("htp").value;if(!p){msg("hmsg","Nhập PIN giáo viên phụ trách.");return false}
+if((await sha("t|"+p))!==cfg.tpin){htries++;$("htp").value="";if(htries>=5){hlock=Date.now()+6e4;htries=0}msg("hmsg","Sai PIN giáo viên phụ trách.");return false}
+htries=0;return true}
+async function hwSave(){const c=hwCur();if(!c){msg("hmsg","Chọn ngày thuộc một tuần từ tuần 1 trở đi.");return}
+const h=hwSum();if(!h.reduce((a,b)=>a+b,0)){msg("hmsg","Nhập số tiết của ít nhất một mức.");return}
+if(!await hwPinOK())return;
+const old=recs.find(x=>x.id===c.id),cl=$("hcl").value;
+const r={id:c.id,loai:"ht",date:c.ws,ca:"Cả tuần",cls:cl,flag:"",flc:"",mon:"",ht:h,vio:[],note:$("hnote").value.trim(),nhap:$("hnm").value.trim(),ts:new Date().toISOString(),uid:UID||""};
+await enq({t:"rec",r});$("htp").value="";msg("hmsg","✔ Đã "+(old?"cập nhật":"lưu")+" học tập lớp "+cl+" – tuần "+wk(c.ws)+"."+(OB.length?" Đang chờ đồng bộ – sẽ tự gửi khi có mạng.":""));
+$("hsave").textContent="Cập nhật học tập tuần";hwList()}
 // ---- nhật ký
 let delArm=null;
 function showLog(){const c=$("lcl").value,w=+$("lwk").value||0;const l=recs.filter(r=>(!c||r.cls===c)&&(!w||wk(r.date)==w)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
-$("ll").innerHTML=l.length?l.map(r=>{const d=dedOf(r),h=htOf(r.ht),n=nnOf(d);return`<div class="card"><b>${esc(r.cls)}</b> · ${r.date} · ${r.ca} · Tuần ${wk(r.date)}<div class="mut">Cờ đỏ: ${esc(r.flag)} · Lớp xác nhận: ${esc(r.mon)}</div>
+$("ll").innerHTML=l.length?l.map(r=>{if(r.loai==="ht"){const h=htOf(r.ht);return`<div class="card"><b>${esc(r.cls)}</b> · Học tập cả tuần · Tuần ${wk(r.date)}<div>Tốt ${r.ht[0]} · Khá ${r.ht[1]} · Đạt ${r.ht[2]} · Yếu ${r.ht[3]} · Không ký ${r.ht[4]} · <b>Điểm học tập ${f1(h)}</b></div>${r.nhap?`<div class="mut">Người nhập: ${esc(r.nhap)}</div>`:""}${r.note?`<div class="mut">Ghi chú: ${esc(r.note)}</div>`:""}<div class="g2" style="margin-top:6px"><button class="b s" data-e="${r.id}">Sửa</button><button class="b s" data-d="${r.id}">${delArm===r.id?"Bấm lần nữa để XÓA":"Xóa"}</button></div></div>`}const d=dedOf(r),h=htOf(r.ht),n=nnOf(d);return`<div class="card"><b>${esc(r.cls)}</b> · ${r.date} · ${r.ca} · Tuần ${wk(r.date)}<div class="mut">Cờ đỏ: ${esc(r.flag)} · Lớp xác nhận: ${esc(r.mon)}</div>
 <div>Học tập: ${f1(h)} · Nề nếp: ${f1(n)} (−${d}đ) · <b>TBQ ${f1(tbq(h,n))}</b></div>${r.vio.map(v=>`<div class="mut">• ${esc((V[v.k]||UNK)[1])}: ${v.q}×${v.p}đ</div>`).join("")}${r.note?`<div class="mut">Ghi chú: ${esc(r.note)}</div>`:""}
 <div class="g2" style="margin-top:6px"><button class="b s" data-e="${r.id}">Sửa</button><button class="b s" data-d="${r.id}">${delArm===r.id?"Bấm lần nữa để XÓA":"Xóa"}</button></div></div>`}).join(""):'<div class="card mut">Chưa có dữ liệu.</div>'}
 // ---- xếp hạng
@@ -250,11 +304,12 @@ if(pend.hh!==hh){pend=null;pi.value="";out("PIN nhập lại không khớp. Làm
 else if(store[key]!==hh){tries++;pi.value="";if(tries>=5){lock=Date.now()+60000;tries=0}out("Sai PIN của "+who+".");return}
 tries=0;pi.value="";conf[kind]=Date.now();conf.sig=sig();out("");upd()}
 // ---- UI
-function tab(t){["in","log","rk","cf"].forEach(s=>$(s).hidden=s!==t);document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="log")showLog();if(t==="rk")pickVal()}
-function init(){load();fill();$("fd").value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function tab(t){["in","hw","log","rk","cf"].forEach(s=>$(s).hidden=s!==t);document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="log")showLog();if(t==="rk")pickVal();if(t==="hw")hwLoad()}
+function init(){load();fill();$("fd").value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);$("hd").value=$("fd").value;
 $("cw1").value=cfg.w1;$("cs2").value=cfg.s2;$("cba").value=cfg.base;$("cdi").value=cfg.div;$("cmh").value=cfg.minhs;$("ccl").value=cfg.cls;
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
 $("in").addEventListener("input",e=>{const t=e.target;if(t.dataset.f){draft[+t.dataset.i][t.dataset.f]=Math.max(0,+t.value||0)}upd()});$("in").addEventListener("change",upd);
+$("hd").onchange=hwLoad;$("hcl").onchange=hwLoad;[0,1,2,3,4].forEach(i=>$("hw"+i).oninput=hwSum);$("hsave").onclick=hwSave;$("tpsv").onclick=tpSave;$("hlist").addEventListener("click",e=>{const c=e.target.dataset&&e.target.dataset.c;if(c){$("hcl").value=c;hwLoad();scrollTo(0,0)}});
 $("vm").onchange=loadVM;$("vmsv").onclick=()=>vmSave(false);$("vmad").onclick=()=>vmSave(true);
 $("vadd").onclick=()=>{const k=+$("vsel").value;draft.push({k,q:1,p:V[k][2]});upd()};
 $("vl").addEventListener("click",e=>{const x=e.target.dataset.x;if(x!=null){draft.splice(+x,1);upd()}});
